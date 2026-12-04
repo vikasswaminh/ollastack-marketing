@@ -338,6 +338,7 @@ your token lacks the mailbox's mode scope, e.g. mail.agent:read).`;
         <li>Hitting a cap returns <code>400</code> with a clear message; errors are <code>{`{success:false, error:{code,message}}`}</code> (<code>VALIDATION_ERROR</code>, <code>AUTHENTICATION_ERROR</code> for a missing scope, <code>NOT_FOUND</code>, …).</li>
         <li>Bodies are capped at 1&nbsp;MB each (longer bodies are truncated and flagged <code>truncated</code>).</li>
         <li>Attachments: up to 25&nbsp;MiB per email, 5&nbsp;MB per file, stored and downloadable — see <a href="#attachments">Attachments</a>.</li>
+        <li>Message fields: <code>receivedAt</code> (ISO&nbsp;8601 UTC), <code>fromAddress</code>, <code>toAddresses</code>, <code>textBody</code>, <code>htmlBody</code>, <code>attachments[]</code>. For clients that expect generic names, every message (list, read and <code>/wait</code>) also carries the aliases <code>date</code> / <code>createdAt</code>, <code>from</code>, <code>to</code>, and — where bodies are returned — <code>text</code> / <code>html</code>.</li>
         <li>Mailboxes persist; <strong>messages auto-expire</strong> by retention. Deleting a message purges its content + codes/links immediately.</li>
         <li>A mailbox sending to <em>itself</em> is deduped by Message-ID — use two mailboxes to self-test the full loop.</li>
       </ul>
