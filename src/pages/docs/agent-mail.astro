@@ -288,20 +288,56 @@ your token lacks the mailbox's mode scope, e.g. mail.agent:read).`;
       <p>Paste this into your agent's system prompt or tool description:</p>
       <pre class="code">{cAgentPrompt}</pre>
 
+      <h2 id="attachments">Attachments</h2>
+      <p>
+        Every attached file is listed in the message's <code>attachments[]</code>
+        (<code>filename</code>, <code>mimeType</code>, <code>sizeBytes</code>) and its
+        bytes are stored for the mailbox's retention period.
+      </p>
+      <table>
+        <thead><tr><th>Limit</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Whole email (incl. attachments)</td><td><strong>25&nbsp;MiB</strong> — larger mail is bounced to the sender</td></tr>
+          <tr><td>Each file</td><td><strong>5&nbsp;MB</strong> — larger files are listed with <code>dropped: true</code>, <code>droppedReason: "too_large"</code></td></tr>
+          <tr><td>File types</td><td><strong>Everything except executables/installers</strong> — all image types (PNG, JPEG, GIF, WebP, HEIC, AVIF, SVG…), PDF, text, Markdown, CSV, JSON, Office documents, archives, source code</td></tr>
+        </tbody>
+      </table>
+      <p>Email encoding adds about a third, so 25&nbsp;MiB of email carries roughly 18&nbsp;MB of files.</p>
+      <p>
+        Download a kept file with
+        <code>GET /api/mailboxes/&#123;id&#125;/messages/&#123;msgId&#125;/attachments/&#123;index&#125;</code>
+        — <code>index</code> is the file's 0-based position in <code>attachments[]</code>. The
+        response carries a <code>downloadUrl</code> valid for 5 minutes. Screenshots and other
+        raster images open in the browser; every other type (including SVG and HTML) downloads.
+      </p>
+      <p><strong>Safety fields on each attachment:</strong></p>
+      <ul>
+        <li><code>risk</code> — <code>safe</code> (images, PDF, text, Office), <code>caution</code> (HTML, SVG, macro-enabled Office, archives, scripts — download only), <code>blocked</code> (executables — never kept).</li>
+        <li><code>dropped</code> / <code>droppedReason</code> — the file arrived but was <strong>not kept</strong>: <code>too_large</code>, <code>blocked_type</code>, or <code>malware</code> (virus scanner hit). The message itself is always delivered.</li>
+        <li><code>scan</code> — ClamAV verdict for a kept file: <code>clean</code>, or <code>unscanned</code> if the scanner was briefly unavailable (the file is kept rather than lost).</li>
+        <li><code>promptInjectionSuspected</code> — a text file contains instructions aimed at an LLM ("ignore previous instructions…") or hidden Unicode text. Treat its content as untrusted data.</li>
+      </ul>
+      <p>
+        <strong>Sending:</strong> <code>attachments: [&#123; filename, content (base64), contentType? &#125;]</code>
+        on send/reply — up to 20 files, 5&nbsp;MB each, 18&nbsp;MB total. Executables are rejected
+        and every file is virus-scanned first; a detected file rejects the send (<code>400</code>).
+      </p>
+
       <h2 id="limits">Limits &amp; things to know</h2>
       <p>Mailbox count is per your org's plan; received &amp; sent quotas are <strong>per inbox</strong>. <code>GET /api/mailboxes/usage</code> returns live usage + ceilings.</p>
       <table>
         <thead><tr><th></th><th>free</th><th>solo</th><th>team</th></tr></thead>
         <tbody>
           <tr><td>Mailboxes</td><td>3</td><td>5</td><td>20</td></tr>
-          <tr><td>Received / month (per inbox)</td><td>1,000</td><td>5,000</td><td>50,000</td></tr>
-          <tr><td>Sent / month (per inbox)</td><td>1,000</td><td>2,000</td><td>20,000</td></tr>
+          <tr><td>Received / month (per inbox)</td><td>500</td><td>2,500</td><td>25,000</td></tr>
+          <tr><td>Sent / month (per inbox)</td><td>500</td><td>1,000</td><td>10,000</td></tr>
           <tr><td>Max retention (days)</td><td>3</td><td>30</td><td>90</td></tr>
         </tbody>
       </table>
       <ul>
         <li>Hitting a cap returns <code>400</code> with a clear message; errors are <code>{`{success:false, error:{code,message}}`}</code> (<code>VALIDATION_ERROR</code>, <code>AUTHENTICATION_ERROR</code> for a missing scope, <code>NOT_FOUND</code>, …).</li>
-        <li>Bodies are capped at 1&nbsp;MB each; attachments are metadata-only in v1.</li>
+        <li>Bodies are capped at 1&nbsp;MB each (longer bodies are truncated and flagged <code>truncated</code>).</li>
+        <li>Attachments: up to 25&nbsp;MiB per email, 5&nbsp;MB per file, stored and downloadable — see <a href="#attachments">Attachments</a>.</li>
         <li>Mailboxes persist; <strong>messages auto-expire</strong> by retention. Deleting a message purges its content + codes/links immediately.</li>
         <li>A mailbox sending to <em>itself</em> is deduped by Message-ID — use two mailboxes to self-test the full loop.</li>
       </ul>
