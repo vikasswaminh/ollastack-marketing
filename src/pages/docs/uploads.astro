@@ -5,6 +5,7 @@ const APP = "https://login.ollastack.com";
 const sections = [
   { id: "why", title: "How it works" },
   { id: "enable", title: "Enable uploads" },
+  { id: "public", title: "From a public form" },
   { id: "flow", title: "The upload flow" },
   { id: "link", title: "Linking to a submission" },
   { id: "manage", title: "List + delete" },
@@ -45,9 +46,35 @@ const sections = [
 
       <h2 id="enable">Enable uploads</h2>
       <p>
-        Add a <code>file</code> field in the builder and set the per-form limits
-        (max size, max files, allowed MIME types). Object storage must be enabled
-        on the server — the presign call returns <code>503</code> if it isn't.
+        File uploads are <strong>off by default</strong> and opt-in per form. In the dashboard,
+        open the form's settings → <strong>File uploads</strong>, tick
+        <em>Accept file uploads on this form</em>, and choose your limits: max size per file
+        (1–10&nbsp;MB), max files per submission (1–10), and allowed file types (blank = any type
+        except executables; <code>image/*</code> allows every image type). Add a <code>file</code>
+        field in the builder for the input.
+      </p>
+
+      <h2 id="public">From a public form (multipart)</h2>
+      <p>
+        The simplest path — works for anonymous visitors, no token. Post the form as
+        <code>multipart/form-data</code> to the normal submit endpoint (a plain HTML
+        <code>&lt;form enctype="multipart/form-data"&gt;</code>, the hosted form page, or curl):
+      </p>
+      <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> -X POST {APP}/api/submit/<span class="hl">&lt;endpointSlug&gt;</span> \
+     -F <span class="s">"name=Grace Hopper"</span> -F <span class="s">"email=grace@example.com"</span> \
+     -F <span class="s">"resume=@./cv.pdf"</span>
+<span class="ok">{`{"success": true, "id": "..."}`}</span></pre>
+      <p>
+        Each file is checked against your limits, executables are rejected, and every file is
+        virus-scanned before it's stored. The submission's field records the filename (so
+        notification emails and exports show it), and the file appears under <strong>Files</strong>
+        on the submission in the dashboard, with a download link. A file your form doesn't accept
+        returns <code>400</code> with the reason, so the visitor can fix it. If uploads are off for
+        the form, file parts are ignored and the rest of the submission is stored.
+      </p>
+      <p>
+        For files larger than 10&nbsp;MB, or when your own backend uploads on a visitor's behalf,
+        use the presigned flow below (authenticated with your API token).
       </p>
 
       <h2 id="flow">The upload flow</h2>

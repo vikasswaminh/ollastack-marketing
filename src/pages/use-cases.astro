@@ -113,11 +113,12 @@ const APP = "https://login.ollastack.com";
           <span class="usecase-tag mono">careers</span>
           <h3 class="usecase-title">Job applications</h3>
           <p class="usecase-body">
-            Collect applications from a plain HTML form or an agent. Ask for a résumé
-            <em>link</em> (Drive, Dropbox, LinkedIn) — public form submissions carry text fields;
-            file parts in a public multipart submit are not stored. Every application lands in the
-            recruiter's inbox, and the <code class="inline-code">[Possible spam]</code> ML quarantine
-            keeps it clean without ever silently dropping a real applicant.
+            Turn on <strong>File uploads</strong> for the form (you choose max size, number of files and
+            allowed types) and applicants attach their résumé straight from a plain HTML form. Every file
+            is virus-scanned, executables are rejected, and the résumé is listed — with a download
+            link — on the application in the dashboard. The
+            <code class="inline-code">[Possible spam]</code> ML quarantine keeps the inbox clean without
+            ever silently dropping a real applicant.
           </p>
         </div>
         <pre class="code-pane"><span class="prompt">$</span> <span class="cmd">curl</span> -X POST https://login.ollastack.com/api/submit/<span class="hl">careers-backend</span> \
@@ -126,10 +127,10 @@ const APP = "https://login.ollastack.com";
     -F <span class="str">"role=Senior backend engineer"</span> \
     -F <span class="str">"years_experience=8"</span> \
     -F <span class="str">"cover_letter=I've shipped distributed systems at..."</span> \
-    -F <span class="str">"resume_url=https://drive.example.com/grace-hopper-cv.pdf"</span>
+    -F <span class="str">"resume=@./resume.pdf"</span>
 
 <span class="ok">&#123; "success": true, "id": "sub_c01dd…" &#125;</span>
-<span class="muted"># recruiter@yourco.com gets the application, résumé link included.</span></pre>
+<span class="muted"># The application lands in the dashboard with resume.pdf under Files (download link).</span></pre>
       </article>
 
       <!-- 4. Bug report with subject routing -->

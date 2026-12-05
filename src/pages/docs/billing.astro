@@ -22,7 +22,8 @@ const sections = [
       <h1 class="display">Subscriptions via DODO Payments.</h1>
       <p class="lede">
         Plans upgrade an <a href="/docs/teams">organization</a>'s quota. Billing runs through
-        DODO Payments — start a hosted checkout, manage card/invoices in the portal, or cancel. These routes are <strong>session-authenticated</strong> (dashboard actions),
+        DODO Payments — start a hosted checkout, manage card/invoices in the portal, cancel at
+        period end. These routes are <strong>session-authenticated</strong> (dashboard actions),
         not Bearer-token. Full schema in the <a href="/docs/api">API reference</a>.
       </p>
 
@@ -44,7 +45,7 @@ const sections = [
 <span class="ok">{`{"success":true,"data":{"link":"https://…"}}`}</span></pre>
 
       <h2 id="cancel">Cancel</h2>
-      <p>Cancels the subscription. When DODO confirms the cancellation, the organization returns to the Free plan (50 submissions / month); the <a href={`${APP}/dashboard/billing`}>billing page</a> shows the current status.</p>
+      <p>Cancels at period end — the paid plan stays active through the cycle you paid for, then the organization drops to the Free plan (50 submissions / month). The response includes <code>cancelAt</code> (the end date), and the <a href={`${APP}/dashboard/billing`}>billing page</a> shows it.</p>
       <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> -X POST {APP}/api/billing/dodo/cancel \
      -H <span class="s">"Cookie: ollastack_session=…"</span> -H <span class="s">"Content-Type: application/json"</span> \
      -d <span class="s">'&#123; "orgId": "&lt;orgId&gt;" &#125;'</span></pre>
