@@ -60,11 +60,13 @@ func main() {
 	raw, _ := post("/api/mailboxes", map[string]string{
 		"name": "go", "mode": "agent", "handle": "go",
 	})
-	var mbx struct{ ID string `json:"id"` }
+	var mbx struct { // responses are {"success": true, "data": {...}}
+		Data struct{ ID string `json:"id"` } `json:"data"`
+	}
 	json.Unmarshal(raw, &mbx)
 
 	// send
-	post("/api/mailboxes/"+mbx.ID+"/send", map[string]string{
+	post("/api/mailboxes/"+mbx.Data.ID+"/send", map[string]string{
 		"to": "user@example.com", "subject": "Hi", "text": "Sent from Go.",
 	})
 }
@@ -78,17 +80,23 @@ The same token long-polls for the next inbound message. `wait` blocks until mail
 
 ```go
 res, _ := http.NewRequest("GET",
-	base+"/api/mailboxes/"+mbx.ID+"/wait?timeout=60", nil)
+	base+"/api/mailboxes/"+mbx.Data.ID+"/wait?timeout=55", nil)
 res.Header.Set("Authorization", "Bearer "+token)
 out, _ := http.DefaultClient.Do(res)
 defer out.Body.Close()
 
-var msg struct {
-	Subject string   `json:"subject"`
-	Codes   []string `json:"codes"`
+var body struct {
+	Data struct {
+		Message *struct {
+			Subject string   `json:"subject"`
+			Codes   []string `json:"codes"`
+		} `json:"message"`
+	} `json:"data"`
 }
-json.NewDecoder(out.Body).Decode(&msg)
-fmt.Println(msg.Subject, msg.Codes) // OTP already extracted
+json.NewDecoder(out.Body).Decode(&body)
+if msg := body.Data.Message; msg != nil { // nil if nothing arrived within 55s
+	fmt.Println(msg.Subject, msg.Codes) // OTP already extracted
+}
 ```
 
 That's the half `net/smtp` can't do — read inbound mail and pull the code without parsing MIME.

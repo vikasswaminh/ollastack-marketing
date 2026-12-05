@@ -32,9 +32,9 @@ curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../send \
   -d '{"to":"user@example.com","subject":"Hi","text":"Hello"}'
 
 # receive and read — addressable inbox, codes extracted
-curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=60" \
+curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
-# → { "subject":"Re: Hi", "codes":["920184"], "links":["..."] }
+# → { "success":true, "data":{ "message":{ "subject":"Re: Hi", "codes":["920184"], "links":["..."], … } } }
 ```
 
 ## Honest comparison

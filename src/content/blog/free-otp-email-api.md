@@ -39,15 +39,16 @@ Send to a disposable **test inbox**, then long-poll and read the extracted code 
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"otp-test","mode":"test"}'
-# → { "id":"mbx_x", "address":"a1b2c3@test.ollastack.com" }
+# → { "success":true, "data":{ "id":"mbx_x", "address":"a1b2c3@test.ollastack.com", … } }
 
-# 2. trigger your real OTP flow to that address, then:
-curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=60" \
+# 2. note the time, trigger your real OTP flow to that address, then:
+SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=55&since=$SINCE" \
   -H "Authorization: Bearer $TOKEN"
-# → { "subject":"Your code", "codes":["920184"], "links":[] }
+# → { "success":true, "data":{ "message":{ "subject":"Your code", "codes":["920184"], "links":[], … } } }
 ```
 
-`codes[0]` is the OTP, extracted. You assert on it directly.
+`data.message.codes[0]` is the OTP, extracted. You assert on it directly.
 
 ## Why extraction matters
 

@@ -39,7 +39,7 @@ def call(method, path, body = nil)
   req.body = body.to_json if body
   res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |h| h.request(req) }
   raise "Request failed (#{res.code}): #{res.body}" if res.code.to_i >= 400
-  JSON.parse(res.body)
+  JSON.parse(res.body)["data"] # unwrap the {"success","data"} envelope
 end
 
 # create a mailbox once
@@ -58,8 +58,8 @@ No SMTP host, no port, no ActionMailer setup — one HTTPS request that returns 
 The same helper long-polls for the next inbound message:
 
 ```ruby
-msg = call(:get, "/api/mailboxes/#{mbx['id']}/wait?timeout=60")
-puts msg["subject"], msg["codes"].inspect # OTP already extracted
+msg = call(:get, "/api/mailboxes/#{mbx['id']}/wait?timeout=55")["message"]
+puts msg["subject"], msg["codes"].inspect if msg # OTP already extracted; nil if nothing arrived within 55s
 ```
 
 That's the half ActionMailer can't do — read inbound mail and pull the code without parsing it yourself.

@@ -107,15 +107,17 @@ const APP = "https://login.ollastack.com";
 <span class="muted"># You get the lead. The subscriber gets an instant confirm reply.</span></pre>
       </article>
 
-      <!-- 3. Job application with file upload -->
+      <!-- 3. Job applications -->
       <article class="usecase">
         <div class="usecase-head">
           <span class="usecase-tag mono">careers</span>
-          <h3 class="usecase-title">Job application with resume upload</h3>
+          <h3 class="usecase-title">Job applications</h3>
           <p class="usecase-body">
-            Multipart parser handles PDFs, docs, screenshots. The resume gets attached to the
-            recruiter's notification email. The <code class="inline-code">[Possible spam]</code>
-            ML quarantine keeps the inbox clean without ever silently dropping a real applicant.
+            Collect applications from a plain HTML form or an agent. Ask for a résumé
+            <em>link</em> (Drive, Dropbox, LinkedIn) — public form submissions carry text fields;
+            file parts in a public multipart submit are not stored. Every application lands in the
+            recruiter's inbox, and the <code class="inline-code">[Possible spam]</code> ML quarantine
+            keeps it clean without ever silently dropping a real applicant.
           </p>
         </div>
         <pre class="code-pane"><span class="prompt">$</span> <span class="cmd">curl</span> -X POST https://login.ollastack.com/api/submit/<span class="hl">careers-backend</span> \
@@ -124,10 +126,10 @@ const APP = "https://login.ollastack.com";
     -F <span class="str">"role=Senior backend engineer"</span> \
     -F <span class="str">"years_experience=8"</span> \
     -F <span class="str">"cover_letter=I've shipped distributed systems at..."</span> \
-    -F <span class="str">"resume=@./resume.pdf"</span>
+    -F <span class="str">"resume_url=https://drive.example.com/grace-hopper-cv.pdf"</span>
 
 <span class="ok">&#123; "success": true, "id": "sub_c01dd…" &#125;</span>
-<span class="muted"># Notification email to recruiter@yourco.com has resume.pdf attached.</span></pre>
+<span class="muted"># recruiter@yourco.com gets the application, résumé link included.</span></pre>
       </article>
 
       <!-- 4. Bug report with subject routing -->

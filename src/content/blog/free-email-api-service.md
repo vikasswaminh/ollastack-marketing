@@ -44,8 +44,8 @@ curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../send \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"to":"user@example.com","subject":"Hi","text":"Hello from a free email API"}'
 
-# receive the reply
-curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=60" \
+# receive the reply (up to 55s; data.message is null if none arrived — call again)
+curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
 ```
 

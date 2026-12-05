@@ -35,13 +35,14 @@ const mail = new MailClient({ baseUrl: "https://login.ollastack.com", token: pro
 
 test("signup sends a 6-digit OTP", async () => {
   // 1. A fresh, real receiving address
-  const box = await mail.createInbox({ mode: "test", name: "signup" });
+  const box = await mail.createMailbox("signup", { mode: "test" });
 
   // 2. Drive your app — it emails the OTP to box.address
+  const since = new Date();          // only mail that arrives after this counts
   await signUp(box.address);
 
-  // 3. Long-poll: returns the moment the email arrives (no sleeps)
-  const msg = await mail.waitForEmail({ mailboxId: box.id, timeoutMs: 60000 });
+  // 3. Long-poll: returns the moment the email arrives (no sleeps); throws WAIT_TIMEOUT if not
+  const msg = await mail.waitForEmail({ mailboxId: box.id, since, timeoutMs: 60000 });
 
   // 4. Assert on the EXTRACTED code, not the HTML
   expect(msg.codes[0]).toMatch(/^\d{6}$/);
@@ -52,9 +53,10 @@ test("signup sends a 6-digit OTP", async () => {
 
 ```js
 test("password reset sends a working link", async () => {
-  const box = await mail.createInbox({ mode: "test", name: "reset" });
+  const box = await mail.createMailbox("reset", { mode: "test" });
+  const since = new Date();
   await requestReset(box.address);
-  const msg = await mail.waitForEmail({ mailboxId: box.id, timeoutMs: 60000 });
+  const msg = await mail.waitForEmail({ mailboxId: box.id, since, timeoutMs: 60000 });
 
   const resetUrl = msg.links.find((l) => l.includes("/reset"));
   expect(resetUrl).toBeTruthy();
@@ -70,8 +72,12 @@ The mistake that bites once you parallelize: two runs share an inbox and read ea
 - **One inbox, isolated by subaddress tag.** Send to `slug+run123@…` and filter `?tag=run123`. A unique tag per run keeps each run's mail separate without provisioning new inboxes.
 
 ```js
-// fetch only THIS run's messages
-const msgs = await mail.listMessages({ mailboxId: box.id, tag: process.env.RUN_ID });
+// fetch only THIS run's messages (the ?tag= filter is HTTP-only for now)
+const { data } = await fetch(
+  `https://login.ollastack.com/api/mailboxes/${box.id}/messages?tag=${process.env.RUN_ID}`,
+  { headers: { Authorization: `Bearer ${process.env.TOKEN}` } },
+).then((r) => r.json());
+const msgs = data.messages;
 ```
 
 ## Cleaning up between runs
@@ -80,7 +86,7 @@ Disposable inboxes accumulate. Clear an inbox in one call so a run starts clean:
 
 ```bash
 curl -X DELETE "https://login.ollastack.com/api/mailboxes/$ID/messages" \
-  -H "Authorization: Bearer $TOKEN"   # -> { cleared: N }
+  -H "Authorization: Bearer $TOKEN"   # -> { "success": true, "data": { "cleared": N } }
 ```
 
 Test inboxes also have a retention policy, so stale messages purge on their own — but an explicit clear at the start of a suite removes ambiguity.

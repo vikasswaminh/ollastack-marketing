@@ -33,7 +33,7 @@ curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../send \
     "subject": "Hello",
     "text": "Sent with a single API call — no SMTP."
   }'
-# → { "id": "msg_…", "status": "sent" }
+# → { "success": true, "data": { "id": "msg_…", "deliveryStatus": "sent", … } }
 ```
 
 No `smtp.host`, no port 587, no app password. An API token and one HTTPS request.
@@ -58,7 +58,7 @@ The free send quota is **modest and monthly** — perfect for transactional send
 Because each mailbox also *receives*, the same token can long-poll for the response — something most send-only APIs can't do:
 
 ```bash
-curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=60" \
+curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
 ```
 

@@ -53,7 +53,7 @@ A minimal "create an inbox and send" looks like this:
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer fmd_..." -H "Content-Type: application/json" \
   -d '{"name":"Support bot","mode":"agent","handle":"support"}'
-# → { "id": "mbx_…", "address": "support@agent.ollastack.com" }
+# → { "success": true, "data": { "id": "mbx_…", "address": "support@agent.ollastack.com", … } }
 
 # 2. Send from it
 curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../send \

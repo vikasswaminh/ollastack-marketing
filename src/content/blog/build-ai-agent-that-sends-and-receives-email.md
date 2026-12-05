@@ -54,7 +54,7 @@ If you're not on MCP, the same loop is four calls.
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"Support bot","mode":"agent","handle":"support"}'
-# → { "id": "mbx_abc", "address": "support@agent.ollastack.com" }
+# → { "success": true, "data": { "id": "mbx_abc", "address": "support@agent.ollastack.com", ... } }
 ```
 
 **2. Send from it:**
@@ -68,10 +68,12 @@ curl -X POST https://login.ollastack.com/api/mailboxes/mbx_abc/send \
 **3. Wait for the reply** (long-poll — blocks until the next inbound email arrives or the timeout hits):
 
 ```bash
-curl "https://login.ollastack.com/api/mailboxes/mbx_abc/wait?timeout=120" \
+curl "https://login.ollastack.com/api/mailboxes/mbx_abc/wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
-# → { "id":"msg_…", "from":"alice@example.com", "subject":"Re: Following up",
-#     "text":"Yes — can you send pricing?", "codes":[], "links":[…] }
+# → { "success": true, "data": { "message": {
+#       "id":"msg_…", "fromAddress":"alice@example.com", "subject":"Re: Following up",
+#       "textBody":"Yes — can you send pricing?", "codes":[], "links":[…] } } }
+# data.message is null if nothing arrived within the timeout (max 55s) — call again
 ```
 
 `wait` is what makes agent email ergonomic: you trigger an action, then block on the email it produces, instead of polling a list.
@@ -90,15 +92,19 @@ In a tool-using loop (LangChain, LlamaIndex, the OpenAI/Anthropic SDKs), registe
 
 ```python
 import httpx
-api = httpx.Client(base_url="https://login.ollastack.com",
+from datetime import datetime, timezone
+api = httpx.Client(base_url="https://login.ollastack.com", timeout=60,
                    headers={"Authorization": f"Bearer {TOKEN}"})
 
 mbx = api.post("/api/mailboxes",
-               json={"name": "Support bot", "mode": "agent", "handle": "support"}).json()
+               json={"name": "Support bot", "mode": "agent", "handle": "support"}).json()["data"]
+since = datetime.now(timezone.utc).isoformat(timespec="seconds")  # only replies after this
 api.post(f"/api/mailboxes/{mbx['id']}/send",
          json={"to": "alice@example.com", "subject": "Following up", "text": "…"})
-reply = api.get(f"/api/mailboxes/{mbx['id']}/wait", params={"timeout": 120}).json()
-# hand `reply` back to the model, then call .../reply with its response
+reply = api.get(f"/api/mailboxes/{mbx['id']}/wait",
+                params={"timeout": 55, "since": since}).json()["data"]["message"]
+# None = no reply within 55s (call again); otherwise hand `reply` back to the model,
+# then call .../reply with its response
 ```
 
 ## Inbound is spam-filtered (and fails open)

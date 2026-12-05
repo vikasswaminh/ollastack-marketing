@@ -27,7 +27,7 @@ curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../send \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"to":"user@example.com","subject":"Hi","text":"Sent from curl."}'
-# → { "id": "msg_…", "status": "sent" }
+# → { "success": true, "data": { "id": "msg_…", "deliveryStatus": "sent", … } }
 ```
 
 One HTTPS POST. No SMTP host, no port 587, no app password. Create the mailbox once (`POST /api/mailboxes`) and reuse its id.
@@ -45,7 +45,7 @@ There's nothing to run. `curl` talks straight to the API over HTTPS; the platfor
 The same token long-polls for the response — send and receive, both from the shell:
 
 ```bash
-curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=60" \
+curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
 ```
 

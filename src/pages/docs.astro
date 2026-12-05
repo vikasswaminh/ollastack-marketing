@@ -276,10 +276,11 @@ const sections = [
 
       <h2 id="multistep">Multi-step forms + show-if conditional logic</h2>
       <p>
-        On Starter+, the form builder supports step-based layouts and conditional visibility:
+        On every plan, the form builder supports step-based layouts and conditional visibility:
         each field can have a <code>showIf</code> rule that references the value of another field
-        (<code>equals</code>, <code>not-equals</code>, <code>contains</code>). Hidden fields are
-        not validated and not stored on the submission.
+        (<code>equals</code>, <code>not-equals</code>, <code>contains</code>). A field hidden by its
+        rule is skipped by validation (so it is never <em>required</em>), but any value the browser
+        still submits for it is stored as sent — hide fields for UX, not to withhold data.
       </p>
 
       <h2 id="autoresponder">Autoresponder</h2>

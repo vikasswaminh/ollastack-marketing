@@ -31,15 +31,17 @@ It's a real inbox behind an API. You create one, and it gives you an **address**
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"app inbox","mode":"agent","handle":"team"}'
-# → { "id":"mbx_…", "address":"team@agent.ollastack.com" }
+# → { "success":true, "data":{ "id":"mbx_…", "address":"team@agent.ollastack.com", … } }
 
 # list what it has received
 curl "https://login.ollastack.com/api/mailboxes/mbx_.../messages" \
   -H "Authorization: Bearer $TOKEN"
+# → { "success":true, "data":{ "messages":[ … ], "total":3 } }
 
-# or block until the next message arrives
-curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=60" \
+# or block until the next message arrives (max 55s; data.message is null on timeout)
+curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
+# → { "success":true, "data":{ "message":{ … } } }
 ```
 
 Each message returns the subject, bodies, and extracted `codes`/`links` — read fields, don't scrape HTML. To send from the same inbox, `POST /api/mailboxes/{id}/send`; to reply in-thread, `POST /api/mailboxes/{id}/messages/{id}/reply`.

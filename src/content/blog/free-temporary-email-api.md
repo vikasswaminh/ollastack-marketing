@@ -26,7 +26,7 @@ A temporary email API gives your code throwaway inboxes it creates and reads ove
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"throwaway","mode":"test"}'
-# → { "id":"mbx_x", "address":"a1b2c3@test.ollastack.com" }
+# → { "success":true, "data":{ "id":"mbx_x", "address":"a1b2c3@test.ollastack.com", … } }
 ```
 
 Use that address wherever you need a throwaway email. It's a real, receiving address — not a black hole.
@@ -34,10 +34,10 @@ Use that address wherever you need a throwaway email. It's a real, receiving add
 ## Read its mail
 
 ```bash
-# block until the next message arrives
-curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=60" \
+# block until the next message arrives (max 55s; data.message is null on timeout)
+curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
-# → { "from":"...", "subject":"...", "codes":["920184"], "links":["..."] }
+# → { "success":true, "data":{ "message":{ "fromAddress":"...", "subject":"...", "codes":["920184"], "links":["..."], … } } }
 ```
 
 Codes and links come extracted, so you read `codes[0]` instead of parsing HTML.

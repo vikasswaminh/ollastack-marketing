@@ -29,7 +29,7 @@ The naive approach — fetch the email, regex `\d{6}` out of the body — breaks
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"signup","mode":"test"}'
-# → { "id":"mbx_x", "address":"a1b2c3@test.ollastack.com" }
+# → { "success":true, "data":{ "id":"mbx_x", "address":"a1b2c3@test.ollastack.com", … } }
 ```
 
 Use that address as the email when the agent signs up for the target service.
@@ -37,7 +37,9 @@ Use that address as the email when the agent signs up for the target service.
 **2. Trigger the action, then wait for the email.** `wait` long-polls — it blocks until the verification email lands (or times out), so you don't busy-poll:
 
 ```bash
-curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=120" \
+SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)   # capture BEFORE triggering — /wait only sees mail after it
+# ... trigger the signup / 2FA action ...
+curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=55&since=$SINCE" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -45,13 +47,20 @@ curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=120" \
 
 ```json
 {
-  "id": "msg_…",
-  "from": "noreply@theservice.com",
-  "subject": "Your verification code",
-  "codes": ["920184"],
-  "links": ["https://theservice.com/verify?token=…"]
+  "success": true,
+  "data": {
+    "message": {
+      "id": "msg_…",
+      "fromAddress": "noreply@theservice.com",
+      "subject": "Your verification code",
+      "codes": ["920184"],
+      "links": ["https://theservice.com/verify?token=…"]
+    }
+  }
 }
 ```
+
+(`data.message` is `null` if nothing arrived within the timeout — call `wait` again.)
 
 The agent uses `codes[0]` for an OTP, or follows `links[0]` for a click-to-verify flow. No regex, no tag-stripping, no guessing.
 
@@ -60,10 +69,13 @@ The agent uses `codes[0]` for an OTP, or follows `links[0]` for a click-to-verif
 With the [Ollastack MCP server](/blog/build-ai-agent-that-sends-and-receives-email) connected, this is three tool calls the model makes itself — `createMailbox` → `waitForMailMessage` → read `codes[0]`. In a framework, it's the same three HTTP calls. Either way the agent can complete a signup or 2FA step end to end:
 
 ```python
-mbx = api.post("/api/mailboxes", json={"name": "signup", "mode": "test"}).json()
+from datetime import datetime, timezone
+mbx = api.post("/api/mailboxes", json={"name": "signup", "mode": "test"}).json()["data"]
+since = datetime.now(timezone.utc).isoformat(timespec="seconds")  # before the action
 # ... agent submits mbx["address"] to the target signup form ...
-msg = api.get(f"/api/mailboxes/{mbx['id']}/wait", params={"timeout": 120}).json()
-code = msg["codes"][0]          # ready to type into the 2FA field
+msg = api.get(f"/api/mailboxes/{mbx['id']}/wait",
+              params={"timeout": 55, "since": since}).json()["data"]["message"]
+code = msg["codes"][0]          # ready to type into the 2FA field (msg is None on timeout)
 ```
 
 ## Test inbox vs agent inbox for OTPs

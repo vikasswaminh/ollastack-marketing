@@ -21,15 +21,16 @@ const sections = [
       <span class="chip mono"><span class="dot"></span>sms testing</span>
       <h1 class="display">Disposable SMS inboxes for CI.</h1>
       <p class="lede">
-        The SMS counterpart to <a href="/docs/agent-mail#modes">test mail inboxes</a>: spin up a
-        throwaway number, trigger your OTP/2FA flow, then <code>/wait</code> for the text and
-        assert on the extracted code — no phone, no manual step. Full schema in the
+        The SMS counterpart to <a href="/docs/agent-mail#modes">test mail inboxes</a>: register a
+        test phone number you control, have your SMS provider relay its incoming texts to Ollastack,
+        trigger your OTP/2FA flow, then <code>/wait</code> for the text and assert on the extracted
+        code — no manual step. Ollastack does not rent or provision phone numbers. Full schema in the
         <a href="/docs/api">API reference</a>.
       </p>
 
       <h2 id="what">What it is</h2>
       <ul>
-        <li>Disposable inboxes that receive SMS via a relay, parsed into messages with extracted <code>codes</code>.</li>
+        <li>Inboxes for phone numbers <strong>you already have</strong> (e.g. from your SMS provider). Texts reach Ollastack via a signed relay and are parsed into messages with extracted <code>codes</code>.</li>
         <li><code>/wait</code> long-polls until a matching text arrives (or times out) — built for CI.</li>
         <li>Dormant-by-default: the module 503s until the server is configured with an SMS provider.</li>
       </ul>
@@ -37,8 +38,9 @@ const sections = [
       <h2 id="create">Create an inbox</h2>
       <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> -X POST {APP}/api/sms-inboxes \
      -H <span class="s">"Authorization: Bearer &lt;token&gt;"</span> -H <span class="s">"Content-Type: application/json"</span> \
-     -d <span class="s">'&#123; "name": "signup OTP test" &#125;'</span>
-<span class="ok">{`{"success":true,"data":{"id":"...","phoneNumber":"+1...","name":"signup OTP test"}}`}</span></pre>
+     -d <span class="s">'&#123; "label": "signup OTP test", "phoneNumber": "+15551234567" &#125;'</span>
+<span class="ok">{`{"success":true,"data":{"id":"...","label":"signup OTP test","phoneNumber":"+15551234567",...}}`}</span></pre>
+      <p><code>label</code> and <code>phoneNumber</code> (a number you control, E.164) are required; <code>retentionDays</code> (1–90) is optional.</p>
       <p>List with <code>GET /api/sms-inboxes</code>; delete with <code>DELETE /api/sms-inboxes/&#123;id&#125;</code>.</p>
 
       <h2 id="wait">Wait for an OTP</h2>

@@ -41,7 +41,7 @@ async fn main() -> Result<(), reqwest::Error> {
         .send().await?
         .error_for_status()?      // turn 4xx/5xx into an Err
         .json().await?;
-    let id = mbx["id"].as_str().unwrap();
+    let id = mbx["data"]["id"].as_str().unwrap(); // responses are { "success", "data" }
 
     // send
     http.post(format!("{base}/api/mailboxes/{id}/send"))
@@ -61,11 +61,12 @@ The same client long-polls for the next inbound message:
 
 ```rust
 let msg: Value = http
-    .get(format!("{base}/api/mailboxes/{id}/wait?timeout=60"))
+    .get(format!("{base}/api/mailboxes/{id}/wait?timeout=55"))
     .bearer_auth(token)
     .send().await?
     .json().await?;
-println!("{} {:?}", msg["subject"], msg["codes"]); // OTP extracted
+let m = &msg["data"]["message"]; // null if nothing arrived within 55s
+println!("{} {:?}", m["subject"], m["codes"]); // OTP extracted
 ```
 
 That's the half an SMTP crate can't do — read inbound mail and pull the code without parsing MIME.

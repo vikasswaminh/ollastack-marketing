@@ -47,7 +47,7 @@ MSG=$(curl -s "https://login.ollastack.com/api/mailboxes/$ID/wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN")
 
 # 4. Assert on the auto-extracted code / link
-echo "$MSG" | jq '.data.codes, .data.links'
+echo "$MSG" | jq '.data.message.codes, .data.message.links'   # .data.message is null on timeout
 ```
 
 The `/wait` endpoint is the key ergonomic: it long-polls and returns the instant a message arrives, so your test doesn't sleep-and-retry. And `codes[]` / `links[]` are extracted for you — you assert on the OTP directly instead of regex-ing an HTML body. In our own testing, a message sent to a fresh test inbox was received, parsed, and had its OTP extracted in **about 10 seconds** end-to-end — inside the hot path of a CI run, not a coffee break.
@@ -58,9 +58,10 @@ In a Node test it reads about as cleanly:
 import { MailClient } from "@ollastack/client"; // (SDK; HTTP works everywhere)
 const mail = new MailClient({ baseUrl: "https://login.ollastack.com", token: process.env.TOKEN });
 
-const box = await mail.createInbox({ mode: "test", name: "signup-ci" });
+const box = await mail.createMailbox("signup-ci", { mode: "test" });
+const since = new Date();                        // only mail that arrives after this
 await signUp(box.address);                       // your app
-const msg = await mail.waitForEmail({ mailboxId: box.id, timeoutMs: 60000 });
+const msg = await mail.waitForEmail({ mailboxId: box.id, since, timeoutMs: 60000 });
 expect(msg.codes[0]).toMatch(/^\d{6}$/);         // the OTP your app emailed
 ```
 

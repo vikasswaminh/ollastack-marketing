@@ -35,8 +35,8 @@ curl "https://login.ollastack.com/api/mailboxes/check-handle?handle=support" \
 
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"mode":"agent","handle":"support"}'
-# -> { "address": "support@agent.ollastack.com", ... }
+  -d '{"name":"Support","mode":"agent","handle":"support"}'
+# -> { "success": true, "data": { "id": "...", "address": "support@agent.ollastack.com", ... } }
 ```
 
 The handle is the agent's business identity — persistent, and the address it sends and receives from.
@@ -48,7 +48,8 @@ The agent doesn't poll a busy loop; it long-polls and gets the message the insta
 ```bash
 curl "https://login.ollastack.com/api/mailboxes/$ID/wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
-# -> { data: { fromAddress, subject, textBody, codes: [...], links: [...] } }
+# -> { success: true, data: { message: { fromAddress, subject, textBody, codes: [...], links: [...] } } }
+#    data.message is null if nothing arrived within the timeout — just call /wait again
 ```
 
 So an agent finishing a signup flow can: trigger the email, `/wait` for it, read `codes[0]` or `links[]`, and continue — no scraping, no regex on HTML.

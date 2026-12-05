@@ -134,7 +134,7 @@ Instead of opening a website and copying an address, your test does this:
 
 ```typescript
 // Create a fresh, isolated disposable inbox for this test run
-const inbox = await ollastack.createInbox();
+const inbox = await ollastack.createMailbox("signup-test", { mode: "test" });
 console.log(`Test inbox ready: ${inbox.address}`);
 ```
 
@@ -145,9 +145,9 @@ Your test then continues its flow—triggering a signup, requesting a password r
 Then, instead of a human staring at a refreshing inbox tab, your test makes a single long-polling request:
 
 ```typescript
-// Long poll: holds connection until message arrives (or timeout)
-const message = await ollastack.waitForMessage(inbox.id, { timeout: 30000 });
-const code = message.extractedCode;
+// Long poll: holds connection until message arrives (throws WAIT_TIMEOUT if none)
+const message = await ollastack.waitForEmail({ mailboxId: inbox.id, timeoutMs: 30000 });
+const code = message.codes[0];
 ```
 
 That's **long polling**: the test asks for a message, and the API holds the connection open, returning the instant a message arrives instead of forcing you to guess how long to wait.
@@ -160,7 +160,7 @@ Once the test finishes, the inbox expires automatically or gets explicitly delet
 
 ```typescript
 // Teardown inbox so nothing accumulates
-await ollastack.deleteInbox(inbox.id);
+await ollastack.deleteMailbox(inbox.id);
 ```
 
 Nothing lingers, nothing accumulates, and nothing from one test run ever leaks into the next.
@@ -168,7 +168,7 @@ Nothing lingers, nothing accumulates, and nothing from one test run ever leaks i
 | Feature | Consumer Temporary Email | Developer Disposable Inbox |
 | :--- | :--- | :--- |
 | **Primary Audience** | Humans dodging newsletter spam | Automated test suites & CI pipelines |
-| **Creation Method** | Visiting a website | REST API / SDK call (`createInbox()`) |
+| **Creation Method** | Visiting a website | REST API / SDK call (`createMailbox()`) |
 | **Access Control** | Public / semipublic URLs | Scoped API keys & private mailboxes |
 | **Message Retrieval** | Manual browser refresh | Long-polling HTTP endpoint / Webhooks |
 | **Data Format** | Rendered HTML / ads | Structured JSON with extracted OTP / magic links |
@@ -240,7 +240,7 @@ Because consumer tools expect human eyeballs, they don't offer long-polling endp
 A testing inbox should be created for a specific test and destroyed immediately afterward. Consumer tools rely on arbitrary time-to-live (TTL) counters, polluting test runs with leftover emails.
 
 ### 5. No Structured Data Extraction
-When your test receives an email, what it needs is usually a single value: a 6-digit OTP code or a magic link URL. Consumer tools hand you rendered HTML. A testing API gives you pre-parsed fields (`message.extractedCode`), eliminating brittle regex parsing.
+When your test receives an email, what it needs is usually a single value: a 6-digit OTP code or a magic link URL. Consumer tools hand you rendered HTML. A testing API gives you pre-parsed fields (`message.codes[0]`), eliminating brittle regex parsing.
 
 ---
 
@@ -252,27 +252,32 @@ Here is an end-to-end example using **Playwright**:
 
 ```typescript
 import { test, expect } from "@playwright/test";
-import { OllastackClient } from "@ollastack/sdk";
+import { MailClient } from "@ollastack/client";
 
-const ollastack = new OllastackClient({ apiKey: process.env.OLLASTACK_API_KEY });
+const ollastack = new MailClient({
+  baseUrl: "https://login.ollastack.com",
+  token: process.env.OLLASTACK_API_TOKEN,
+});
 
 test.describe("User Signup & OTP Verification Flow", () => {
   let inbox: { id: string; address: string };
 
   // Step 1: Create a fresh, isolated inbox before each test
   test.beforeEach(async () => {
-    inbox = await ollastack.createInbox();
+    inbox = await ollastack.createMailbox("signup-otp", { mode: "test" });
   });
 
   // Step 5: Clean up after test finishes
   test.afterEach(async () => {
     if (inbox?.id) {
-      await ollastack.deleteInbox(inbox.id);
+      await ollastack.deleteMailbox(inbox.id);
     }
   });
 
   test("should register user and verify OTP code successfully", async ({ page }) => {
-    // Step 2: Trigger the signup flow in the browser
+    // Step 2: Trigger the signup flow in the browser (note the time first —
+    // only mail that arrives after `since` counts)
+    const since = new Date();
     await page.goto("https://app.example.com/signup");
     await page.fill('input[name="name"]', "Test User");
     await page.fill('input[name="email"]', inbox.address);
@@ -283,13 +288,15 @@ test.describe("User Signup & OTP Verification Flow", () => {
     await expect(page.locator("h2")).toContainText("Enter verification code");
 
     // Step 3: Long poll for the incoming verification email
-    const message = await ollastack.waitForMessage(inbox.id, {
-      timeout: 20000,
+    const message = await ollastack.waitForEmail({
+      mailboxId: inbox.id,
+      since,
+      timeoutMs: 20000,
       subjectContains: "verification code",
     });
 
     // Step 4: Extract OTP directly from structured API response
-    const otpCode = message.extractedCode;
+    const otpCode = message.codes[0];
     expect(otpCode).toHaveLength(6);
 
     // Submit code in the browser and assert authenticated dashboard

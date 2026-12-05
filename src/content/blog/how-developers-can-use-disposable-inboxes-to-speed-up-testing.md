@@ -147,22 +147,25 @@ async function createInbox() {
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({ name: "signup-test", mode: "test" }),
   });
-  return res.json();
+  return (await res.json()).data; // responses are { success, data }
 }
 
-async function waitForEmail(inboxId, timeoutSeconds = 30) {
-  const res = await fetch(`${API}/api/mailboxes/${inboxId}/wait?timeout=${timeoutSeconds}`, {
-    headers,
-  });
-  return res.json();
+// timeout is in seconds, max 55; resolves to null if nothing arrived in time
+async function waitForEmail(inboxId, timeoutSeconds = 30, since = new Date().toISOString()) {
+  const res = await fetch(
+    `${API}/api/mailboxes/${inboxId}/wait?timeout=${timeoutSeconds}&since=${since}`,
+    { headers },
+  );
+  return (await res.json()).data.message;
 }
 
 test("signup sends a verification code", async () => {
   const inbox = await createInbox();
+  const since = new Date().toISOString(); // before the action, so the email can't be missed
   await signUpUser(inbox.address);
 
   // Blocks only until the message arrives (usually 1-2s), not a fixed 30s sleep
-  const message = await waitForEmail(inbox.id);
+  const message = await waitForEmail(inbox.id, 30, since);
   expect(message.codes[0]).toMatch(/^\d{6}$/);
 });
 ```
@@ -201,19 +204,20 @@ test("user can verify their account", async ({ page }) => {
   const inbox = await fetch(`${API}/api/mailboxes`, {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
-    body: JSON.stringify({ mode: "test" }),
-  }).then((r) => r.json());
+    body: JSON.stringify({ name: "verify-test", mode: "test" }),
+  }).then((r) => r.json()).then((j) => j.data);
 
-  // 2. Perform browser signup actions
+  // 2. Perform browser signup actions (note the time first — /wait only sees later mail)
+  const since = new Date().toISOString();
   await page.goto("/signup");
   await page.fill('input[name="email"]', inbox.address);
   await page.fill('input[name="password"]', "SuperSecret123!");
   await page.click('button[type="submit"]');
 
   // 3. Long-poll for verification email and read extracted OTP
-  const message = await fetch(`${API}/api/mailboxes/${inbox.id}/wait?timeout=30`, {
+  const message = await fetch(`${API}/api/mailboxes/${inbox.id}/wait?timeout=30&since=${since}`, {
     headers,
-  }).then((r) => r.json());
+  }).then((r) => r.json()).then((j) => j.data.message); // null if nothing arrived in 30s
 
   const code = message.codes[0];
 
@@ -237,16 +241,16 @@ Cypress.Commands.add("createTestInbox", () => {
     method: "POST",
     url: "https://login.ollastack.com/api/mailboxes",
     headers: { Authorization: `Bearer ${Cypress.env("OLLASTACK_API_TOKEN")}` },
-    body: { mode: "test" },
-  }).then((res) => res.body);
+    body: { name: "cypress-test", mode: "test" },
+  }).then((res) => res.body.data);
 });
 
-Cypress.Commands.add("waitForEmail", (inboxId) => {
+Cypress.Commands.add("waitForEmail", (inboxId, since) => {
   return cy.request({
     method: "GET",
-    url: `https://login.ollastack.com/api/mailboxes/${inboxId}/wait?timeout=30`,
+    url: `https://login.ollastack.com/api/mailboxes/${inboxId}/wait?timeout=30&since=${since}`,
     headers: { Authorization: `Bearer ${Cypress.env("OLLASTACK_API_TOKEN")}` },
-  }).then((res) => res.body);
+  }).then((res) => res.body.data.message); // null if nothing arrived in 30s
 });
 ```
 
@@ -256,12 +260,13 @@ Once those two commands exist, every test that needs email verification in your 
 // cypress/e2e/signup.cy.js
 it("completes full signup with verification", () => {
   cy.createTestInbox().then((inbox) => {
+    const since = new Date().toISOString(); // before the action that sends the email
     cy.visit("/signup");
     cy.get('input[name="email"]').type(inbox.address);
     cy.get('input[name="password"]').type("Secret12345!");
     cy.get('form').submit();
 
-    cy.waitForEmail(inbox.id).then((msg) => {
+    cy.waitForEmail(inbox.id, since).then((msg) => {
       const otpCode = msg.codes[0];
       cy.get('input[name="otp"]').type(otpCode);
       cy.get('button[type="submit"]').click();
@@ -348,9 +353,10 @@ It is no longer only test suites that need disposable inboxes. AI agents that si
 ```javascript
 // Autonomous AI agent completing an OTP verification flow
 const inbox = await createInbox();
+const since = new Date().toISOString();
 await agent.signUp(inbox.address);
 
-const message = await waitForEmail(inbox.id, 60);
+const message = await waitForEmail(inbox.id, 55, since); // 55s is the server max
 const code = message.codes[0];
 
 await agent.verifyAccount(code);

@@ -48,7 +48,7 @@ fun post(path: String, json: String): String {
 // create a mailbox once
 val mbx = post("/api/mailboxes",
     """{"name":"kotlin","mode":"agent","handle":"kt"}""")
-val id = Regex("\"id\":\"(.*?)\"").find(mbx)!!.groupValues[1]
+val id = Regex("\"id\":\"(.*?)\"").find(mbx)!!.groupValues[1] // data.id (use a JSON lib in real code)
 
 // send
 post("/api/mailboxes/$id/send",
@@ -63,10 +63,11 @@ A GET to the wait endpoint long-polls for the next inbound message:
 
 ```kotlin
 val req = HttpRequest.newBuilder(
-        URI.create("$base/api/mailboxes/$id/wait?timeout=60"))
+        URI.create("$base/api/mailboxes/$id/wait?timeout=55"))
     .header("Authorization", "Bearer $token").GET().build()
 val msg = client.send(req, HttpResponse.BodyHandlers.ofString()).body()
-// parse codes[0] for an OTP — extracted for you
+// parse data.message.codes[0] for an OTP — extracted for you
+// (data.message is null if nothing arrived within 55s)
 ```
 
 That's the half an SMTP sender can't do — read inbound mail and pull the code.

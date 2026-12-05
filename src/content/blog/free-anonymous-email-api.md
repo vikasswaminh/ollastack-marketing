@@ -37,10 +37,10 @@ A disposable inbox keeps your personal address out of a flow and is throwaway af
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"signup","mode":"test"}'
-# → { "id":"mbx_x", "address":"a1b2c3@test.ollastack.com" }
+# → { "success":true, "data":{ "id":"mbx_x", "address":"a1b2c3@test.ollastack.com", … } }
 
-# read what it receives
-curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=60" \
+# read what it receives (waits up to 55s; data.message is null if nothing arrived)
+curl "https://login.ollastack.com/api/mailboxes/mbx_x/wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -52,14 +52,17 @@ Say an agent needs to sign up for a third-party service without using a personal
 
 ```bash
 # 1. a disposable, private-from-recipient address
-addr=$(curl -s -X POST https://login.ollastack.com/api/mailboxes \
+mbx=$(curl -s -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name":"signup","mode":"test"}' | jq -r .address)
+  -d '{"name":"signup","mode":"test"}')
+addr=$(echo "$mbx" | jq -r .data.address)
+MBX_ID=$(echo "$mbx" | jq -r .data.id)
 
-# 2. use $addr in the signup form, then read the verification email
-curl "https://login.ollastack.com/api/mailboxes/$MBX_ID/wait?timeout=60" \
+# 2. note the time, use $addr in the signup form, then read the verification email
+SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)   # /wait only returns mail that arrives after this
+curl "https://login.ollastack.com/api/mailboxes/$MBX_ID/wait?timeout=55&since=$SINCE" \
   -H "Authorization: Bearer $TOKEN"
-# → { "subject":"Verify your email", "codes":["920184"], "links":["..."] }
+# → { "success":true, "data":{ "message":{ "subject":"Verify your email", "codes":["920184"], "links":["..."], … } } }
 ```
 
 The recipient service only ever sees the disposable address — your real inbox never enters the flow.

@@ -27,19 +27,21 @@ import httpx
 api = httpx.Client(
     base_url="https://login.ollastack.com",
     headers={"Authorization": "Bearer fmd_…"},
+    timeout=60,  # /wait long-polls for up to 55s
 )
 
 # create a mailbox once
 mbx = api.post("/api/mailboxes",
-               json={"name": "py", "mode": "agent", "handle": "py"}).json()
+               json={"name": "py", "mode": "agent", "handle": "py"}).json()["data"]
 
 # send
 api.post(f"/api/mailboxes/{mbx['id']}/send",
          json={"to": "user@example.com", "subject": "Hi", "text": "From Python."})
 
 # receive the reply
-msg = api.get(f"/api/mailboxes/{mbx['id']}/wait", params={"timeout": 60}).json()
-print(msg["subject"], msg["codes"])   # OTP extracted for you
+msg = api.get(f"/api/mailboxes/{mbx['id']}/wait", params={"timeout": 55}).json()["data"]["message"]
+if msg:                               # None if nothing arrived within 55s
+    print(msg["subject"], msg["codes"])   # OTP extracted for you
 ```
 
 `requests` is the same with a `requests.Session()` carrying the auth header; `httpx` also gives you `AsyncClient` for async code.
@@ -62,7 +64,7 @@ async def send(api, mbx_id, to, subject, text):
         await asyncio.sleep(2)
         return await send(api, mbx_id, to, subject, text)
     r.raise_for_status()            # 4xx/5xx -> exception you can log
-    return r.json()                 # { "id": "msg_…", "status": "sent" }
+    return r.json()["data"]         # the sent message: { "id": "msg_…", "deliveryStatus": "sent", … }
 
 async def main():
     async with httpx.AsyncClient(

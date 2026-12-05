@@ -39,7 +39,7 @@ var create = HttpRequest.newBuilder(URI.create(base + "/api/mailboxes"))
         "{\"name\":\"java\",\"mode\":\"agent\",\"handle\":\"java\"}"))
     .build();
 String mbx = client.send(create, HttpResponse.BodyHandlers.ofString()).body();
-String id = /* parse "id" from mbx with Jackson/Gson */ extractId(mbx);
+String id = /* parse "data.id" from mbx with Jackson/Gson */ extractId(mbx);
 
 // send
 var send = HttpRequest.newBuilder(URI.create(base + "/api/mailboxes/" + id + "/send"))
@@ -60,10 +60,11 @@ A GET to the wait endpoint long-polls for the next inbound message:
 
 ```java
 var wait = HttpRequest.newBuilder(
-        URI.create(base + "/api/mailboxes/" + id + "/wait?timeout=60"))
+        URI.create(base + "/api/mailboxes/" + id + "/wait?timeout=55"))
     .header("Authorization", "Bearer " + token).GET().build();
 String msg = client.send(wait, HttpResponse.BodyHandlers.ofString()).body();
-// parse msg.codes[0] for an OTP — extracted for you
+// parse data.message.codes[0] for an OTP — extracted for you
+// (data.message is null if nothing arrived within 55s)
 ```
 
 That's the half JavaMail's sender can't do — read inbound mail and pull the code without parsing MIME.

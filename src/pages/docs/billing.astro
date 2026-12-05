@@ -22,14 +22,13 @@ const sections = [
       <h1 class="display">Subscriptions via DODO Payments.</h1>
       <p class="lede">
         Plans upgrade an <a href="/docs/teams">organization</a>'s quota. Billing runs through
-        DODO Payments — start a hosted checkout, manage card/invoices in the portal, cancel at
-        period end. These routes are <strong>session-authenticated</strong> (dashboard actions),
+        DODO Payments — start a hosted checkout, manage card/invoices in the portal, or cancel. These routes are <strong>session-authenticated</strong> (dashboard actions),
         not Bearer-token. Full schema in the <a href="/docs/api">API reference</a>.
       </p>
 
       <h2 id="plans">Plans</h2>
       <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> {APP}/api/billing/plans -H <span class="s">"Authorization: Bearer &lt;token&gt;"</span>
-<span class="ok">{`{"provider":"dodo","enabled":true,"plans":[{"name":"solo","label":"Solo","quota":2000,"priceLabel":"$9 / month"}, ...]}`}</span></pre>
+<span class="ok">{`{"success":true,"data":{"provider":"dodo","enabled":true,"plans":[{"name":"solo","label":"Solo","quota":500,"currency":"USD","priceLabel":"$9 / month"},{"name":"team","label":"Team","quota":5000,...}]}}`}</span></pre>
 
       <h2 id="subscribe">Subscribe</h2>
       <p>Returns a hosted checkout URL — redirect the user to it. On payment, a signed DODO webhook upgrades the org's plan.</p>
@@ -45,7 +44,7 @@ const sections = [
 <span class="ok">{`{"success":true,"data":{"link":"https://…"}}`}</span></pre>
 
       <h2 id="cancel">Cancel</h2>
-      <p>Cancels at period end — the paid plan stays active through the cycle you paid for, then drops to free.</p>
+      <p>Cancels the subscription. When DODO confirms the cancellation, the organization returns to the Free plan (50 submissions / month); the <a href={`${APP}/dashboard/billing`}>billing page</a> shows the current status.</p>
       <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> -X POST {APP}/api/billing/dodo/cancel \
      -H <span class="s">"Cookie: ollastack_session=…"</span> -H <span class="s">"Content-Type: application/json"</span> \
      -d <span class="s">'&#123; "orgId": "&lt;orgId&gt;" &#125;'</span></pre>

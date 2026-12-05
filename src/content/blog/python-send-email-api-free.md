@@ -29,11 +29,12 @@ TOKEN = "fmd_…"
 api = httpx.Client(
     base_url="https://login.ollastack.com",
     headers={"Authorization": f"Bearer {TOKEN}"},
+    timeout=60,  # /wait long-polls for up to 55s
 )
 
 # create a mailbox once
 mbx = api.post("/api/mailboxes",
-               json={"name": "py", "mode": "agent", "handle": "py"}).json()
+               json={"name": "py", "mode": "agent", "handle": "py"}).json()["data"]
 
 # send
 api.post(f"/api/mailboxes/{mbx['id']}/send",
@@ -51,8 +52,9 @@ api.post(f"/api/mailboxes/{mbx['id']}/send",
 ## Receive the reply
 
 ```python
-msg = api.get(f"/api/mailboxes/{mbx['id']}/wait", params={"timeout": 60}).json()
-print(msg["subject"], msg["codes"])   # OTP already extracted
+msg = api.get(f"/api/mailboxes/{mbx['id']}/wait", params={"timeout": 55}).json()["data"]["message"]
+if msg:                               # None if nothing arrived within 55s
+    print(msg["subject"], msg["codes"])   # OTP already extracted
 ```
 
 That's the part SMTP can't do from Python — read inbound mail and pull the code without scraping. For OTP-specific flows see [read an OTP code in an agent](/blog/read-otp-verification-code-in-ai-agent).

@@ -36,20 +36,22 @@ test("user can sign up and verify by email", async ({ page }) => {
   });
 
   // 1. Disposable inbox for this test
-  const inbox = await (
+  const inbox = (await (
     await api.post("/api/mailboxes", { data: { name: "e2e-signup", mode: "test" } })
-  ).json();
+  ).json()).data;
 
-  // 2. Drive the UI with its address
+  // 2. Drive the UI with its address (note the time first: /wait only returns mail after `since`)
+  const since = new Date().toISOString();
   await page.goto("/signup");
   await page.fill('[name="email"]', inbox.address);
   await page.fill('[name="password"]', "S3curePass!");
   await page.click('button[type="submit"]');
 
-  // 3. Long-poll for the verification email (no sleep)
-  const msg = await (
-    await api.get(`/api/mailboxes/${inbox.id}/wait?timeout=60`)
-  ).json();
+  // 3. Long-poll for the verification email (no sleep); message is null if none within 55s
+  const msg = (await (
+    await api.get(`/api/mailboxes/${inbox.id}/wait?timeout=55&since=${since}`)
+  ).json()).data.message;
+  expect(msg, "no email within 55s").toBeTruthy();
 
   // 4. Assert + continue the flow with the real code/link
   expect(msg.subject).toContain("Verify");
@@ -66,20 +68,21 @@ Cypress runs commands in the browser, so make the HTTP calls with `cy.request` a
 const API = "https://login.ollastack.com";
 const auth = { Authorization: `Bearer ${Cypress.env("OLLASTACK_API_TOKEN")}` };
 
-const waitForMail = (id) =>
-  cy.request({ url: `${API}/api/mailboxes/${id}/wait?timeout=60`, headers: auth })
-    .its("body");
+const waitForMail = (id, since) =>
+  cy.request({ url: `${API}/api/mailboxes/${id}/wait?timeout=55&since=${since}`, headers: auth })
+    .its("body.data.message");   // null if nothing arrived within 55s
 
 it("signs up and verifies by email", () => {
   cy.request({ method: "POST", url: `${API}/api/mailboxes`, headers: auth,
-    body: { name: "e2e-signup", mode: "test" } }).its("body").then((inbox) => {
+    body: { name: "e2e-signup", mode: "test" } }).its("body.data").then((inbox) => {
 
+    const since = new Date().toISOString();   // before the action that sends the email
     cy.visit("/signup");
     cy.get('[name="email"]').type(inbox.address);
     cy.get('[name="password"]').type("S3curePass!");
     cy.get('button[type="submit"]').click();
 
-    waitForMail(inbox.id).then((msg) => {
+    waitForMail(inbox.id, since).then((msg) => {
       expect(msg.subject).to.contain("Verify");
       cy.visit(new URL(msg.links[0]).pathname);   // or use msg.codes[0]
       cy.contains("Email verified");

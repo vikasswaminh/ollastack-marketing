@@ -30,7 +30,7 @@ const h = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json"
 const mbx = await fetch(`${API}/api/mailboxes`, {
   method: "POST", headers: h,
   body: JSON.stringify({ name: "node", mode: "agent", handle: "node" }),
-}).then((r) => r.json());
+}).then((r) => r.json()).then((j) => j.data);
 
 // send
 await fetch(`${API}/api/mailboxes/${mbx.id}/send`, {
@@ -45,11 +45,11 @@ No transport config, no port 587 — native `fetch` (Node 18+).
 
 ```js
 const msg = await fetch(
-  `${API}/api/mailboxes/${mbx.id}/wait?timeout=60`,
+  `${API}/api/mailboxes/${mbx.id}/wait?timeout=55`,
   { headers: { Authorization: `Bearer ${TOKEN}` } },
-).then((r) => r.json());
+).then((r) => r.json()).then((j) => j.data.message); // null if nothing arrived within 55s
 
-console.log(msg.subject, msg.codes); // OTP already extracted
+console.log(msg?.subject, msg?.codes); // OTP already extracted
 ```
 
 That's the part Nodemailer can't do — read inbound mail and pull the code without scraping.
@@ -64,14 +64,19 @@ Because `wait` long-polls and returns as soon as a message lands, you can drain 
 
 ```js
 async function drain(mbxId, onMessage) {
+  let since = new Date().toISOString();
   while (true) {
     const res = await fetch(
-      `${API}/api/mailboxes/${mbxId}/wait?timeout=60`,
+      `${API}/api/mailboxes/${mbxId}/wait?timeout=55&since=${since}`,
       { headers: { Authorization: `Bearer ${TOKEN}` } },
     );
-    if (res.status === 204) continue;        // nothing within the window — poll again
     if (!res.ok) throw new Error(`wait failed: ${res.status}`);
-    onMessage(await res.json());             // { from, subject, codes, links }
+    const { message } = (await res.json()).data;
+    if (!message) continue;                  // nothing within the window — poll again
+    // resume just after this message (receivedAt is millisecond-precision; +1 ms
+    // stops the same message being returned again)
+    since = new Date(new Date(message.receivedAt).getTime() + 1).toISOString();
+    onMessage(message);                      // { fromAddress, subject, codes, links, … }
   }
 }
 ```

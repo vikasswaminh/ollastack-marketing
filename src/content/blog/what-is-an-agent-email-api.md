@@ -164,7 +164,7 @@ curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer fmd_..." \
   -H "Content-Type: application/json" \
   -d '{"name":"Scheduling bot","mode":"agent","handle":"scheduling"}'
-# → { "id": "mbx_…", "address": "scheduling@agent.ollastack.com" }
+# → { "success": true, "data": { "id": "mbx_…", "address": "scheduling@agent.ollastack.com", … } }
 
 # 2. Send from that identity
 curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../send \
@@ -181,16 +181,22 @@ And here's the receiving half — the part a pure sending API never gives you �
 
 ```bash
 # 3. Wait for the next inbound message on this mailbox
-curl -X GET "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeoutMs=60000" \
+curl -X GET "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer fmd_..."
 # → {
-#     "id": "msg_…",
-#     "from": "priya@example.com",
-#     "subject": "Re: Confirming your demo slot",
-#     "text": "Works for me, see you then!",
-#     "codes": [],
-#     "links": []
+#     "success": true,
+#     "data": {
+#       "message": {
+#         "id": "msg_…",
+#         "fromAddress": "priya@example.com",
+#         "subject": "Re: Confirming your demo slot",
+#         "textBody": "Works for me, see you then!",
+#         "codes": [],
+#         "links": []
+#       }
+#     }
 #   }
+# (data.message is null if nothing arrived within the 55s timeout — call again)
 
 # 4. Reply in-thread
 curl -X POST https://login.ollastack.com/api/mailboxes/mbx_.../messages/msg_.../reply \

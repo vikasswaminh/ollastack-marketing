@@ -51,7 +51,7 @@ const sections = [
           <tr><td>Triggers on</td><td>a new submission</td><td>a received email (agent mailboxes)</td></tr>
           <tr><td>Condition fields</td><td>any field id, or <code>_spam</code></td><td><code>from</code>, <code>subject</code>, <code>body</code>, <code>to</code>, <code>_spam</code></td></tr>
           <tr><td>Operators</td><td colspan="2"><code>contains</code>, <code>not_contains</code>, <code>equals</code>, <code>not_equals</code>, <code>exists</code></td></tr>
-          <tr><td>Actions</td><td>tag · set status · webhook · email · Slack</td><td>mark read · AI-enrich · auto-reply</td></tr>
+          <tr><td>Actions</td><td>tag · set status · webhook · email · Slack</td><td>mark read · AI-enrich · auto-reply · forward · webhook · notify email</td></tr>
         </tbody>
       </table>
 
@@ -106,6 +106,9 @@ const sections = [
           <tr><td><code>mark_read</code></td><td>Marks the message read.</td></tr>
           <tr><td><code>enrich</code></td><td>Runs AI triage on the message (see below). No-op if AI isn't enabled.</td></tr>
           <tr><td><code>auto_reply</code></td><td>Replies to the sender with a fixed <code>body</code> (subject gets <code>Re:</code>, threading kept). Counts against your send quota.</td></tr>
+          <tr><td><code>forward</code></td><td>Forwards the message to <code>to</code> (an email address), sent from the mailbox's own identity. Counts against your send quota.</td></tr>
+          <tr><td><code>webhook</code></td><td>POSTs a lean JSON summary (<code>messageId</code>, <code>from</code>, <code>to</code>, <code>subject</code>, <code>codes</code>, <code>links</code>, <code>receivedAt</code> — no bodies or attachments) to <code>url</code>. Private/internal URLs are rejected.</td></tr>
+          <tr><td><code>notify_email</code></td><td>Emails a fixed human inbox (<code>to</code>, optional <code>subject</code>) a summary of the matched message — route mail to the right person.</td></tr>
         </tbody>
       </table>
       <p>Needs the <code>mail.agent:write</code> scope.</p>

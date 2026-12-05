@@ -59,7 +59,9 @@ const cWait = `curl "https://login.ollastack.com/api/mailboxes/$ID/wait?timeout=
 #   data: { "message": { "fromAddress":"...", "subject":"...",
 #                        "codes":["246810"], "links":[...] } }
 # or on timeout → data: { "message": null }   (HTTP 200 either way; loop)
-# filters: subject_contains=  to_contains=  since=<ISO>`;
+# filters: subject_contains=  to_contains=  since=<ISO>
+# CI tip: since defaults to when /wait is CALLED — capture SINCE=$(date -u +%FT%TZ)
+# BEFORE triggering the email and pass since=$SINCE, or a fast email is missed.`;
 
 const cRead = `# list (newest first; bodies omitted)
 #   ?direction=inbound|outbound  ?q=<search>  ?unread=true
@@ -292,7 +294,11 @@ your token lacks the mailbox's mode scope, e.g. mail.agent:read).`;
       <p>
         Every attached file is listed in the message's <code>attachments[]</code>
         (<code>filename</code>, <code>mimeType</code>, <code>sizeBytes</code>) and its
-        bytes are stored for the mailbox's retention period.
+        bytes are stored for the mailbox's retention period. Each file ends up in one of three
+        states: <strong>stored</strong> (downloadable), <strong>dropped by policy</strong>
+        (<code>dropped: true</code> + <code>droppedReason</code>), or — rarely, if object storage
+        is briefly unavailable — <strong>metadata only</strong> (listed, but the download returns
+        <code>404</code>). The email itself is delivered in all three cases.
       </p>
       <table>
         <thead><tr><th>Limit</th><th>Value</th></tr></thead>

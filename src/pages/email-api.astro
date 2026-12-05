@@ -52,17 +52,18 @@ const sendCode = `<span class="c">$</span> <span class="k">curl</span> -X POST $
     -H <span class="s">"Content-Type: application/json"</span> \\
     -d <span class="s">'{"to":"user@example.com","subject":"Hi","text":"Hello from the API"}'</span>
 
-<span class="ok">{ "id": "msg_…", "status": "sent" }</span>`;
+<span class="ok">{ "success": true, "data": { "id": "msg_…", "deliveryStatus": "sent", … } }</span>`;
 
-const receiveCode = `<span class="c">$</span> <span class="k">curl</span> <span class="s">"${APP}/api/mailboxes/<span class="h">{id}</span>/wait?timeout=60"</span> \\
+const receiveCode = `<span class="c">$</span> <span class="k">curl</span> <span class="s">"${APP}/api/mailboxes/<span class="h">{id}</span>/wait?timeout=55&amp;since=<span class="h">{ISO time captured before you triggered the email}</span>"</span> \\
     -H <span class="s">"Authorization: Bearer fmd_…"</span>
 
-<span class="ok">{
-  "from": "noreply@service.com",
+<span class="ok">{ "success": true, "data": { "message": {
+  "fromAddress": "noreply@service.com",
   "subject": "Your verification code",
-  "codes": ["920184"],          <span class="m"># OTP, extracted for you</span>
+  "codes": ["920184"],          <span class="m"># OTP, extracted for you → .data.message.codes[0]</span>
   "links": ["https://service.com/verify?token=…"]
-}</span>`;
+} } }</span>
+<span class="m"># timeout is in seconds (max 55); no mail yet → "message": null (HTTP 200) — call again</span>`;
 ---
 
 <Base

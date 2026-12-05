@@ -26,6 +26,7 @@ Sending email from C# used to mean `SmtpClient` — which Microsoft now discoura
 
 ```csharp
 using System.Net.Http.Json;
+using System.Text.Json;
 
 var http = new HttpClient { BaseAddress = new Uri("https://login.ollastack.com") };
 http.DefaultRequestHeaders.Authorization = new("Bearer", "fmd_…");
@@ -34,8 +35,8 @@ http.DefaultRequestHeaders.Authorization = new("Bearer", "fmd_…");
 var created = await http.PostAsJsonAsync("/api/mailboxes",
     new { name = "dotnet", mode = "agent", handle = "net" });
 created.EnsureSuccessStatusCode();
-var mbx = await created.Content.ReadFromJsonAsync<Dictionary<string, object>>();
-var id = mbx!["id"];
+var mbx = await created.Content.ReadFromJsonAsync<JsonElement>();
+var id = mbx.GetProperty("data").GetProperty("id").GetString(); // responses are { success, data }
 
 // send
 var res = await http.PostAsJsonAsync($"/api/mailboxes/{id}/send",
@@ -50,9 +51,11 @@ No `SmtpClient`, no SMTP host or port — one HTTPS request that returns a `msg_
 The same `HttpClient` long-polls for the next inbound message:
 
 ```csharp
-var msg = await http.GetFromJsonAsync<Dictionary<string, object>>(
-    $"/api/mailboxes/{id}/wait?timeout=60");
-Console.WriteLine(msg!["subject"]); // codes[] holds the extracted OTP
+var body = await http.GetFromJsonAsync<JsonElement>(
+    $"/api/mailboxes/{id}/wait?timeout=55");
+var msg = body.GetProperty("data").GetProperty("message"); // null if nothing arrived within 55s
+if (msg.ValueKind != JsonValueKind.Null)
+    Console.WriteLine(msg.GetProperty("subject")); // codes[] holds the extracted OTP
 ```
 
 That's the half `SmtpClient` can't do — read inbound mail and pull the code without parsing it yourself.

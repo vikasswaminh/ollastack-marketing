@@ -15,6 +15,7 @@ const tiers = [
     period: "/ month",
     blurb: "For trying it out and side projects.",
     submissions: "50",
+    forms: "5",
     cta: "Start free",
     href: `${APP}/register`,
     emphasis: false,
@@ -26,6 +27,7 @@ const tiers = [
     period: "/ month",
     blurb: "For developers shipping their first agent-backed form.",
     submissions: "500",
+    forms: "100",
     cta: "Get Solo",
     href: `${APP}/upgrade?plan=solo`,
     emphasis: true,
@@ -37,6 +39,7 @@ const tiers = [
     period: "/ month",
     blurb: "For teams running multiple agent integrations at volume.",
     submissions: "5,000",
+    forms: "100",
     cta: "Get Team",
     href: `${APP}/upgrade?plan=team`,
     emphasis: false,
@@ -47,7 +50,6 @@ const tiers = [
 // Core features on every tier (incl. Free). Paid-only extras are listed
 // separately below — see `paidOnly`. Shown once below the price grid.
 const allFeatures = [
-  "Unlimited forms",
   "Spam filtering — honeypot, per-IP rate limit, CAPTCHA (Turnstile / hCaptcha / reCAPTCHA)",
   "Email notifications — our SMTP, or bring your own SMTP server (BYO SMTP)",
   "Webhooks — HMAC-signed, auto-retried, one-click replay, full delivery history + agent-published events",
@@ -159,7 +161,7 @@ const faqs = [
             <li class="tier-quota">
               <strong>{t.submissions}</strong> submissions / month
             </li>
-            <li>Unlimited forms</li>
+            <li>Up to <strong>{t.forms}</strong> forms</li>
             <li>All core features (listed below)</li>
           </ul>
         </article>

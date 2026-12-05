@@ -32,10 +32,10 @@ Create a mailbox, then long-poll for the next message. `wait` blocks until mail 
 curl -X POST https://login.ollastack.com/api/mailboxes \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"inbound","mode":"agent","handle":"hello"}'
-# → { "id":"mbx_…", "address":"hello@agent.ollastack.com" }
+# → { "success":true, "data":{ "id":"mbx_…", "address":"hello@agent.ollastack.com", … } }
 
-# receive the next message to it
-curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=60" \
+# receive the next message to it (max 55s; data.message is null on timeout)
+curl "https://login.ollastack.com/api/mailboxes/mbx_.../wait?timeout=55" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -45,12 +45,17 @@ The response is structured — your code reads fields, not envelopes. Ollastack 
 
 ```json
 {
-  "from": "customer@example.com",
-  "to": "hello@agent.ollastack.com",
-  "subject": "Re: your quote",
-  "text": "Sounds good — my code is 920184",
-  "codes": ["920184"],
-  "links": ["https://example.com/confirm?token=…"]
+  "success": true,
+  "data": {
+    "message": {
+      "fromAddress": "customer@example.com",
+      "toAddresses": ["hello@agent.ollastack.com"],
+      "subject": "Re: your quote",
+      "textBody": "Sounds good — my code is 920184",
+      "codes": ["920184"],
+      "links": ["https://example.com/confirm?token=…"]
+    }
+  }
 }
 ```
 

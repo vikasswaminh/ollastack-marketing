@@ -68,10 +68,10 @@ const sections = [
   <span class="p">{`}`}</span>
 <span class="p">{`}`}</span></pre>
       <p>
-        <code>data</code> is whatever the form submitter sent — the keys
-        match your form's field IDs. Magic fields (<code>_replyto</code>,
-        <code>_subject</code>, etc.) are stripped from <code>data</code>
-        before delivery, so you only see the real form fields.
+        <code>data</code> is the submission exactly as stored — the keys
+        match your form's field IDs, and magic fields the submitter sent
+        (<code>_replyto</code>, <code>_subject</code>, etc.) are included as-is.
+        Ignore any keys you don't need.
       </p>
       <table>
         <thead><tr><th>event</th><th>when it fires</th></tr></thead>

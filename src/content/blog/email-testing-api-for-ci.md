@@ -46,17 +46,18 @@ const inbox = await fetch("https://login.ollastack.com/api/mailboxes", {
   method: "POST",
   headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
   body: JSON.stringify({ name: "signup-test", mode: "test" }),
-}).then((r) => r.json());
-// → { id, address: "a1b2c3@test.ollastack.com" }
+}).then((r) => r.json()).then((j) => j.data);
+// → { id, address: "a1b2c3@test.ollastack.com", … }
 
-// 2. Drive your app with that address (sign up, request a reset, etc.)
+// 2. Note the time, then drive your app with that address (sign up, request a reset, etc.)
+const since = new Date().toISOString(); // /wait only returns mail that arrives after this
 await signupWith(inbox.address);
 
-// 3. Long-poll for the email — blocks until it arrives, no busy-waiting
+// 3. Long-poll for the email — blocks until it arrives (max 55s), no busy-waiting
 const msg = await fetch(
-  `https://login.ollastack.com/api/mailboxes/${inbox.id}/wait?timeout=60`,
+  `https://login.ollastack.com/api/mailboxes/${inbox.id}/wait?timeout=55&since=${since}`,
   { headers: { Authorization: `Bearer ${TOKEN}` } },
-).then((r) => r.json());
+).then((r) => r.json()).then((j) => j.data.message); // null if nothing arrived in time
 
 // 4. Assert on real, extracted data — not scraped HTML
 expect(msg.subject).toContain("Verify your email");

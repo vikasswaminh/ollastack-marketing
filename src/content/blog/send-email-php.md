@@ -44,7 +44,7 @@ function call(string $method, string $path, ?array $body = null) {
     $res  = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     if ($code >= 400) throw new Exception("Request failed ($code): $res");
-    return json_decode($res, true);
+    return json_decode($res, true)["data"]; // unwrap the {"success","data"} envelope
 }
 
 // create a mailbox once
@@ -65,8 +65,10 @@ No SMTP host, no port, no local MTA — one HTTPS request that returns a `msg_�
 The same helper long-polls for the next inbound message:
 
 ```php
-$msg = call("GET", "/api/mailboxes/{$mbx['id']}/wait?timeout=60");
-echo $msg["subject"], " ", implode(",", $msg["codes"]); // OTP extracted
+$msg = call("GET", "/api/mailboxes/{$mbx['id']}/wait?timeout=55")["message"];
+if ($msg) { // null if nothing arrived within 55s
+    echo $msg["subject"], " ", implode(",", $msg["codes"]); // OTP extracted
+}
 ```
 
 That's the half PHPMailer can't do — read inbound mail and pull the code without parsing the body.

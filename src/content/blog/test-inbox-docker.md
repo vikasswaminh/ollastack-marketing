@@ -80,14 +80,15 @@ const h = { Authorization: `Bearer ${process.env.OLLASTACK_API_TOKEN}` };
 const inbox = await fetch(`${API}/api/mailboxes`, {
   method: "POST", headers: { ...h, "Content-Type": "application/json" },
   body: JSON.stringify({ name: "ci", mode: "test" }),
-}).then(r => r.json());
+}).then(r => r.json()).then(j => j.data);
 
-// 2. drive your app with inbox.address (sign up, reset, etc.)
+// 2. note the time, then drive your app with inbox.address (sign up, reset, etc.)
+const since = new Date().toISOString();   // /wait only returns mail after this
 await signup(inbox.address);
 
-// 3. long-poll for the email and assert
-const msg = await fetch(`${API}/api/mailboxes/${inbox.id}/wait?timeout=60`, { headers: h })
-  .then(r => r.json());
+// 3. long-poll for the email (max 55s; message is null on timeout) and assert
+const msg = await fetch(`${API}/api/mailboxes/${inbox.id}/wait?timeout=55&since=${since}`, { headers: h })
+  .then(r => r.json()).then(j => j.data.message);
 expect(msg.codes[0]).toMatch(/^\d{6}$/);
 ```
 
