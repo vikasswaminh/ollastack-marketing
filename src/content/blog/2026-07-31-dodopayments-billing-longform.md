@@ -33,7 +33,7 @@ DodoPayments sends Standard-Webhooks-signed webhooks to /api/webhooks/dodo on pa
 
 Section 3 — Plan quotas
 
-Free: 100 submissions. Solo: 2,000 submissions. Team: 20,000 submissions. Agent submissions count against normal quotas.
+Free: 50 submissions/month. Developer ($9/mo): 500. Pro ($29/mo): 5,000. Business ($79/mo): 20,000. Agent submissions count against normal quotas.
 
 Section 4 — Upgrade path from marketing
 

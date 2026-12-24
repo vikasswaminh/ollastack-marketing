@@ -52,8 +52,8 @@ Most form backends stop at "we emailed you." Ollastack ships an agent-mail modul
 | Webhooks: retries + replay | basic | ✅ history + replay |
 | Built-in mail/OTP testing | — | ✅ test inboxes + `/wait` |
 | Custom sender domain / per-tenant SMTP | paid | ✅ |
-| Free tier | 50 submissions/mo | **100** submissions/mo |
-| Entry paid plan | $15/mo · 200 subs | **$9/mo · 1,000 subs** |
+| Free tier | 50 submissions/mo | **50** submissions/mo + 3 inboxes |
+| Entry paid plan | $15/mo · 200 subs | **$9/mo · 500 subs** |
 | CSV export / webhooks / uploads on free | — (paid) | ✅ included |
 
 *Formspree figures as of July 2026 — verify at [formspree.io/plans](https://formspree.io/plans). Both count monthly form submissions, so these are like-for-like.*

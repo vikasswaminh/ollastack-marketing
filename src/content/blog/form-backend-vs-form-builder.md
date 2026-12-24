@@ -534,8 +534,9 @@ A cheap form builder becomes expensive if your engineering team spends days buil
 
 [Ollastack's pricing](/pricing) is straightforward:
 - **Free Tier:** 50 submissions/month — perfect for personal sites and prototyping.
-- **Solo Tier ($9/mo):** 500 submissions/month with all core features included.
-- **Team Tier ($29/mo):** 5,000 submissions/month for high-growth applications.
+- **Developer ($9/mo):** 500 submissions/month with all core features included.
+- **Pro ($29/mo):** 5,000 submissions/month for high-growth applications.
+- **Business ($79/mo):** 20,000 submissions/month for high-volume agents and larger teams.
 
 Every tier includes full API access, webhooks, spam filtering, and agent capabilities.
 

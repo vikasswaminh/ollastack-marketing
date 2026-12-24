@@ -170,8 +170,9 @@ if (response.ok) {
 
 **Pricing Structure:**
 - **Free Tier:** 50 submissions/month with full developer API access, webhooks, and spam protection.
-- **Solo Tier ($9/month):** 500 submissions/month with complete feature set and priority routing.
-- **Team Tier ($29/month):** 5,000 submissions/month scaled for growing production apps and multi-agent workflows.
+- **Developer ($9/month, or $90/year):** 500 submissions/month with the complete feature set.
+- **Pro ($29/month, or $290/year):** 5,000 submissions/month scaled for growing production apps and multi-agent workflows.
+- **Business ($79/month, or $790/year):** 20,000 submissions/month for high-volume agents and larger teams.
 
 - **Best for:** Developers who want complete frontend control, teams that need reliable webhooks with retry logic and delivery visibility, and anyone building products where AI agents are expected to submit forms alongside humans.
 - **Where it might not be the right fit:** If you specifically want a drag-and-drop visual form builder because you have zero interest in writing any code at all, Ollastack's code-first philosophy is not what you are looking for.

@@ -29,10 +29,10 @@ const sections = [
 
       <h2 id="plans">Plans</h2>
       <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> {APP}/api/billing/plans -H <span class="s">"Authorization: Bearer &lt;token&gt;"</span>
-<span class="ok">{`{"success":true,"data":{"provider":"dodo","enabled":true,"plans":[{"name":"solo","label":"Solo","quota":500,"currency":"USD","priceLabel":"$9 / month"},{"name":"team","label":"Team","quota":5000,...}]}}`}</span></pre>
+<span class="ok">{`{"success":true,"data":{"provider":"dodo","enabled":true,"plans":[...,{"name":"business","label":"Business","quota":20000,"currency":"USD","priceLabel":"$79 / month","planKey":"business","interval":"month","catalogVersion":"v2"},...]}}`}</span></pre>
 
       <h2 id="subscribe">Subscribe</h2>
-      <p>Returns a hosted checkout URL — redirect the user to it. On payment, a signed DODO webhook upgrades the org's plan.</p>
+      <p>Returns a hosted checkout URL — redirect the user to it. On payment, a signed DODO webhook upgrades the org's plan. <code>plan</code> is <code>solo</code> (Developer), <code>team</code> (Pro) or <code>business</code>; add <code>"interval": "year"</code> for annual billing. Public plan limits and prices: <code>GET {APP}/api/billing/catalog</code> (no auth).</p>
       <pre class="code"><span class="prompt">$</span> <span class="k">curl</span> -X POST {APP}/api/billing/dodo/subscribe \
      -H <span class="s">"Cookie: ollastack_session=…"</span> -H <span class="s">"Content-Type: application/json"</span> \
      -d <span class="s">'&#123; "plan": "solo", "orgId": "&lt;orgId&gt;" &#125;'</span>
