@@ -1,51 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
 import { softwareApplicationLd, faqPageLd } from "../lib/schema";
-const APP = "https://login.ollastack.com";
+import { PLANS, BLURB, ctaHref, ctaLabel, limitLines, dollars, fmt } from "../lib/pricing";
 
-// Pricing-specific meta description. Without this, Base falls back to the
-// generic site description, so /pricing had no page-specific snippet.
+// Plans, prices and limits come from the app's public billing catalog at build
+// time (src/lib/pricing.ts) — never hand-edit numbers on this page.
+const [, dev, pro, biz] = PLANS;
 const PRICE_DESC =
-  "Ollastack pricing: Free (50 submissions/mo), Solo $9/mo (500), Team $29/mo (5,000). Agent mailboxes and email testing on every tier. USD, no overage.";
-
-const tiers = [
-  {
-    name: "Free",
-    price: "$0",
-    period: "/ month",
-    blurb: "For trying it out and side projects.",
-    submissions: "50",
-    forms: "5",
-    cta: "Start free",
-    href: `${APP}/register`,
-    emphasis: false,
-    planKey: "free",
-  },
-  {
-    name: "Solo",
-    price: "$9",
-    period: "/ month",
-    blurb: "For developers shipping their first agent-backed form.",
-    submissions: "500",
-    forms: "100",
-    cta: "Get Solo",
-    href: `${APP}/upgrade?plan=solo`,
-    emphasis: true,
-    planKey: "solo",
-  },
-  {
-    name: "Team",
-    price: "$29",
-    period: "/ month",
-    blurb: "For teams running multiple agent integrations at volume.",
-    submissions: "5,000",
-    forms: "100",
-    cta: "Get Team",
-    href: `${APP}/upgrade?plan=team`,
-    emphasis: false,
-    planKey: "team",
-  },
-];
+  `Ollastack pricing: Free, ${dev.label} ${dollars(dev.priceMonthlyCents)}/mo, ${pro.label} ${dollars(pro.priceMonthlyCents)}/mo, ${biz.label} ${dollars(biz.priceMonthlyCents)}/mo. Forms, agent mailboxes and email testing on every tier. Annual billing: 2 months free. USD, no overage charges.`;
 
 // Core features on every tier (incl. Free). Paid-only extras are listed
 // separately below — see `paidOnly`. Shown once below the price grid.
@@ -81,7 +43,8 @@ const allFeatures = [
 
 // Paid-plan only — the few things Free does NOT get. Sending from your own
 // verified domain mutates the shared email account / mailbox routing, so it's
-// gated to paid plans (Solo / Team). Keep this honest — Free really can't.
+// gated to paid plans. Keep this honest — Free really can't. (One domain per
+// organization today; don't advertise more until multi-domain ships.)
 const paidOnly = [
   "Send from your own verified domain (custom sender domain)",
   "Bring your own agent-mailbox domain (custom mailbox domain)",
@@ -95,6 +58,18 @@ const faqs = [
   {
     q: "What happens when I hit my monthly quota?",
     a: "The submit endpoint returns 429 with code RATE_LIMIT_EXCEEDED. Existing submissions stay accessible. You can upgrade mid-period and the new quota applies immediately. We don't auto-bill overages.",
+  },
+  {
+    q: "Are email limits per inbox?",
+    a: `No — mail limits are shared across your whole organization. For example, five ${dev.label} inboxes share ${fmt(dev.outboundMonthly)} sends a month (up to ${fmt(dev.outboundDaily)} a day), not ${fmt(dev.outboundMonthly)} each. Sends past the daily or monthly limit return 429 with the time it resets; incoming mail is never dropped. Limits reset at 00:00 UTC (daily) and on the 1st (monthly). We email the owner at 80% and 100%.`,
+  },
+  {
+    q: "What are AI credits?",
+    a: "AI enrichment (category, sentiment, summary and suggested reply) on a lead or an inbound email uses 3 credits; an automatic follow-up check uses 1. When credits run out, enrichment pauses until the monthly reset — forms and mail keep working normally.",
+  },
+  {
+    q: "Is there annual billing?",
+    a: "Yes. Every paid plan can be billed yearly for the price of 10 months (2 months free). Usage limits stay monthly on annual plans.",
   },
   {
     q: "Do you store the form payload?",
@@ -135,44 +110,53 @@ const faqs = [
       <span class="eyebrow mono">/ pricing</span>
       <h1 class="display title">Honest pricing. USD.</h1>
       <p class="sub">
-        Pay for the volume you actually receive — no per-seat tax, no support tax,
-        no overage surprises.
+        Pay for volume, not features. No per-seat pricing, no overage charges.
+        Mail limits are shared across your whole organization.
       </p>
+      <div class="interval-toggle mono" role="radiogroup" aria-label="Billing interval">
+        <button type="button" role="radio" aria-checked="true" data-interval="month">Monthly</button>
+        <button type="button" role="radio" aria-checked="false" data-interval="year">Annual · 2 months free</button>
+      </div>
     </div>
   </section>
 
   <section class="tiers">
-    <div class="container-wide tier-grid">
-      {tiers.map((t) => (
-        <article class={`tier card ${t.emphasis ? "emph" : ""}`}>
-          {t.emphasis && <span class="badge">Most popular</span>}
-          <h3 class="tier-name">{t.name}</h3>
-          <div class="tier-price">
-            <strong>{t.price}</strong>
-            <span class="period mono">{t.period}</span>
-          </div>
-          <p class="tier-blurb">{t.blurb}</p>
-          <a
-            href={t.href}
-            class={`btn btn-lg ${t.emphasis ? "btn-primary" : "btn-ghost"}`}
-          >{t.cta}</a>
-          <hr class="hr" />
-          <ul class="tier-headline">
-            <li class="tier-quota">
-              <strong>{t.submissions}</strong> submissions / month
-            </li>
-            <li>Up to <strong>{t.forms}</strong> forms</li>
-            <li>All core features (listed below)</li>
-          </ul>
-        </article>
-      ))}
+    <div class="container-wide tier-grid" id="tier-grid" data-interval="month">
+      {PLANS.map((p) => {
+        const emphasis = p.tier === "pro";
+        return (
+          <article class={`tier card ${emphasis ? "emph" : ""}`}>
+            {emphasis && <span class="badge">Recommended for teams</span>}
+            <h3 class="tier-name">{p.label}</h3>
+            <div class="tier-price price-month">
+              <strong>{dollars(p.priceMonthlyCents)}</strong>
+              <span class="period mono">/ month</span>
+            </div>
+            <div class="tier-price price-year">
+              <strong>{dollars(p.priceAnnualCents)}</strong>
+              <span class="period mono">/ year</span>
+            </div>
+            <p class="tier-blurb">{BLURB[p.tier]}</p>
+            <a
+              href={ctaHref(p)}
+              class={`btn btn-lg ${emphasis ? "btn-primary" : "btn-ghost"}`}
+            >{ctaLabel(p)}</a>
+            <hr class="hr" />
+            <ul class="tier-headline">
+              {limitLines(p).map((l) => <li set:html={l} />)}
+              <li>{p.tier === "free" ? "All core features (listed below)" : "All core features + your own sending domain"}</li>
+            </ul>
+          </article>
+        );
+      })}
     </div>
+    <p class="annual-note">Annual plans are chosen at checkout; usage limits stay monthly.</p>
 
     <div class="all-features">
       <h2 class="all-features-title">Every tier includes the same core features.</h2>
       <p class="all-features-sub">
-        Almost nothing is gated by plan — the monthly submission cap is the main
-        difference. The only paid-plan extras are listed at the bottom.
+        Plans differ by volume — submissions, mail, inboxes, AI credits and seats.
+        The only paid-plan extras are listed at the bottom.
       </p>
       <ul class="all-features-list">
         {allFeatures.map((f) => (
@@ -182,7 +166,7 @@ const faqs = [
           </li>
         ))}
       </ul>
-      <p class="paid-only-label">Paid plans (Solo / Team) also add:</p>
+      <p class="paid-only-label">Paid plans ({dev.label} / {pro.label} / {biz.label}) also add:</p>
       <ul class="all-features-list paid-only-list">
         {paidOnly.map((f) => (
           <li>
@@ -194,7 +178,7 @@ const faqs = [
     </div>
 
     <p class="enterprise-note">
-      Need more than 5,000 submissions / month or a custom arrangement?
+      Need more than {fmt(biz.submissionsMonthly)} submissions / month or a custom arrangement?
       <a href="mailto:hello@ollastack.com">Talk to us</a>.
     </p>
   </section>
@@ -213,6 +197,18 @@ const faqs = [
       </div>
     </div>
   </section>
+  <script is:inline>
+    (function () {
+      var grid = document.getElementById("tier-grid");
+      var btns = document.querySelectorAll(".interval-toggle button");
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          grid.setAttribute("data-interval", b.dataset.interval);
+          btns.forEach(function (o) { o.setAttribute("aria-checked", String(o === b)); });
+        });
+      });
+    })();
+  </script>
 </Base>
 
 <style>
@@ -229,9 +225,31 @@ const faqs = [
   .tiers { padding: 24px 0 24px; }
   .tier-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 16px;
   }
+  .tier-grid[data-interval="month"] .price-year,
+  .tier-grid[data-interval="year"] .price-month { display: none; }
+  .interval-toggle {
+    display: inline-flex;
+    margin-top: 28px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .interval-toggle button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .interval-toggle button[aria-checked="true"] { background: var(--ink); color: #fff; }
+  .annual-note { text-align: center; color: var(--muted); font-size: 13px; margin: 16px 0 0; }
   .tier {
     padding: 28px;
     display: flex;
@@ -299,7 +317,8 @@ const faqs = [
     flex-shrink: 0;
   }
 
-  .tier-headline .tier-quota strong { color: var(--ink); font-weight: 600; font-size: 15px; }
+  .tier .tier-headline li { display: block; }
+  .tier-headline strong { color: var(--ink); font-weight: 600; }
 
   .all-features {
     margin: 56px auto 32px;
@@ -385,6 +404,9 @@ const faqs = [
   .faq-item[open] summary::after { content: "−"; }
   .faq-item p { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 
+  @media (max-width: 1100px) {
+    .tier-grid { grid-template-columns: repeat(2, 1fr); }
+  }
   @media (max-width: 900px) {
     .tier-grid { grid-template-columns: 1fr; }
     .title { font-size: 40px; }

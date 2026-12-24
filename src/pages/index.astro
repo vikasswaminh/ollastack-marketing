@@ -1,5 +1,6 @@
 ---
 import '../styles/style.css';
+import { PLANS, BLURB, ctaHref, ctaLabel, fmt } from '../lib/pricing';
 
 const HOME_TITLE = "Ollastack — Forms, mailboxes & email testing, built for your AI agents";
 const HOME_DESC =
@@ -706,75 +707,35 @@ const HOME_DESC =
         <div class="section-tag-row">
           <span class="red-eyebrow">/ PRICING</span>
           <h2 class="main-section-title">Simple, transparent pricing.</h2>
-          <p class="main-section-sub">Every tier includes the same core features — the monthly submission cap is the main difference. No overage charges.</p>
+          <p class="main-section-sub">Every tier includes the same core features — plans differ by volume. Mail limits are shared across your organization. No overage charges.</p>
         </div>
 
-        <div class="pricing-cards-grid">
-          <!-- Free Plan -->
-          <div class="pricing-plan-card">
-            <div class="plan-head">
-              <h3 class="plan-name">Free</h3>
-              <p class="plan-desc">For testing & personal sites</p>
-              <div class="plan-price">
-                <span class="currency">$</span>
-                <span class="amount">0</span>
-                <span class="period">/ month</span>
+        <div class="pricing-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          {PLANS.map((p) => (
+            <div class={`pricing-plan-card ${p.tier === "pro" ? "featured-plan" : ""}`}>
+              {p.tier === "pro" && <div class="popular-ribbon">Recommended for teams</div>}
+              <div class="plan-head">
+                <h3 class="plan-name">{p.label}</h3>
+                <p class="plan-desc">{BLURB[p.tier]}</p>
+                <div class="plan-price">
+                  <span class="currency">$</span>
+                  <span class="amount">{(p.priceMonthlyCents ?? 0) / 100}</span>
+                  <span class="period">/ month</span>
+                </div>
               </div>
+              <ul class="plan-features">
+                <li>✓ <strong>{fmt(p.submissionsMonthly)} submissions</strong> / month</li>
+                <li>✓ {fmt(p.inboxes)} agent + test inboxes</li>
+                <li>✓ {fmt(p.outboundMonthly)} emails sent / month</li>
+                <li>✓ {fmt(p.aiCreditsMonthly)} AI credits / month</li>
+                <li>✓ {fmt(p.members)} team member{p.members === 1 ? "" : "s"}</li>
+                <li>✓ API tokens + audit log</li>
+              </ul>
+              <a href={ctaHref(p)} class={`btn ${p.tier === "pro" ? "btn-dark-pill" : "btn-white-pill"} btn-full`}>{ctaLabel(p)}</a>
             </div>
-            <ul class="plan-features">
-              <li>✓ <strong>50 submissions</strong> / month</li>
-              <li>✓ Up to 5 forms</li>
-              <li>✓ GEO-stamped leads</li>
-              <li>✓ API tokens + audit log</li>
-              <li>✓ Spam filtering</li>
-            </ul>
-            <a href="https://login.ollastack.com/register" class="btn btn-white-pill btn-full">Get started free</a>
-          </div>
-
-          <!-- Solo Plan -->
-          <div class="pricing-plan-card featured-plan">
-            <div class="popular-ribbon">Most Popular</div>
-            <div class="plan-head">
-              <h3 class="plan-name">Solo</h3>
-              <p class="plan-desc">For indie hackers & builders</p>
-              <div class="plan-price">
-                <span class="currency">$</span>
-                <span class="amount">9</span>
-                <span class="period">/ month</span>
-              </div>
-            </div>
-            <ul class="plan-features">
-              <li>✓ <strong>500 submissions</strong> / month</li>
-              <li>✓ Up to 100 forms &amp; webhooks</li>
-              <li>✓ Full Agent Mail & Test Inboxes</li>
-              <li>✓ API tokens + audit log</li>
-              <li>✓ Slack & Discord integrations</li>
-              <li>✓ AI Lead Enrichment built-in</li>
-            </ul>
-            <a href="https://login.ollastack.com/register" class="btn btn-dark-pill btn-full">Start 14-day trial</a>
-          </div>
-
-          <!-- Team Plan -->
-          <div class="pricing-plan-card">
-            <div class="plan-head">
-              <h3 class="plan-name">Team</h3>
-              <p class="plan-desc">For fast-growing agent apps</p>
-              <div class="plan-price">
-                <span class="currency">$</span>
-                <span class="amount">29</span>
-                <span class="period">/ month</span>
-              </div>
-            </div>
-            <ul class="plan-features">
-              <li>✓ <strong>5,000 submissions</strong> / month</li>
-              <li>✓ Unlimited team members</li>
-              <li>✓ API tokens + audit log</li>
-              <li>✓ Priority support & custom domains</li>
-              <li>✓ Dedicated IP for Agent Mail</li>
-            </ul>
-            <a href="https://login.ollastack.com/register" class="btn btn-white-pill btn-full">Get Team plan</a>
-          </div>
+          ))}
         </div>
+        <p class="main-section-sub" style="text-align:center;margin-top:24px;"><a href="/pricing">Compare all plan limits and annual pricing →</a></p>
       </div>
     </section>
 

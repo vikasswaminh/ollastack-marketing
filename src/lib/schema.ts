@@ -1,9 +1,8 @@
 // Centralized JSON-LD builders for the marketing site.
 //
-// The plan prices are ALSO rendered visibly on the homepage (§3) and on
-// /pricing (the `tiers` array). Keeping the machine-readable prices here — one
-// source, imported by both pages — stops the structured data from drifting away
-// from the visible price (the sitemap is auto-enumerated for the same reason).
+// The plan prices come from ./pricing (the app's public billing catalog, read
+// at build time) — the same source the homepage and /pricing render — so the
+// structured data can't drift away from the visible price (the sitemap is auto-enumerated for the same reason).
 //
 // 2026 note: FAQPage no longer produces a Google rich result (removed
 // 2026-05-07), but the markup still helps AI Mode / answer engines parse the
@@ -11,19 +10,9 @@
 // and feed price/plan answers. We deliberately DON'T emit aggregateRating — we
 // have no real reviews, and inventing them is a penalty risk.
 
+import { PLANS } from "./pricing";
+
 const SITE = "https://ollastack.com";
-
-export interface Plan {
-  name: string;
-  price: string; // whole USD, no symbol
-  submissions: string;
-}
-
-export const PLANS: Plan[] = [
-  { name: "Free", price: "0", submissions: "50" },
-  { name: "Solo", price: "9", submissions: "500" },
-  { name: "Team", price: "29", submissions: "5,000" },
-];
 
 export const softwareApplicationLd = {
   "@context": "https://schema.org",
@@ -36,13 +25,13 @@ export const softwareApplicationLd = {
     "Agent email API, form backend, and email-testing platform — send and receive email as an AI agent, collect form submissions, and read OTP codes and links in CI.",
   offers: PLANS.map((p) => ({
     "@type": "Offer",
-    name: p.name,
-    price: p.price,
+    name: p.label,
+    price: String((p.priceMonthlyCents ?? 0) / 100),
     priceCurrency: "USD",
     url: `${SITE}/pricing`,
     priceSpecification: {
       "@type": "UnitPriceSpecification",
-      price: p.price,
+      price: String((p.priceMonthlyCents ?? 0) / 100),
       priceCurrency: "USD",
       unitText: "MONTH",
     },
