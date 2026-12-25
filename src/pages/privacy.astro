@@ -1,0 +1,204 @@
+---
+import Base from "../layouts/Base.astro";
+
+// DRAFT for owner/legal review. Items marked [TO CONFIRM] must be resolved
+// before this page is published. Facts below were checked against the
+// formdev app code on 2026-12-25.
+const UPDATED = "December 25, 2026";
+---
+
+<Base current="privacy" title="Privacy Policy — Ollastack" description="How Ollastack collects, uses, shares and retains personal data across forms, agent mailboxes, email test inboxes and connected AI apps.">
+  <section class="legal">
+    <div class="container">
+      <div class="eyebrow mono">/ legal / privacy</div>
+      <h1 class="display">Privacy Policy</h1>
+      <p class="updated mono">Last updated: {UPDATED}</p>
+
+      <div class="prose">
+        <h2 id="who">1. Who we are</h2>
+        <p>
+          Ollastack (the "Service") is operated by <strong>Ollasoftware Solutions</strong> ("we", "us"),
+          [TO CONFIRM: registered legal name, entity type and postal address]. Questions about this
+          policy: <a href="mailto:hello@ollastack.com">hello@ollastack.com</a>.
+        </p>
+
+        <h2 id="roles">2. Our two roles</h2>
+        <ul>
+          <li>
+            <strong>For your account</strong> (the people who sign up and use the dashboard, API or a
+            connected AI app), we decide how the data is used and are responsible for it.
+          </li>
+          <li>
+            <strong>For data your end users send you</strong> (form submissions, email sent to your
+            mailboxes, uploaded files), we process it on your behalf and on your instructions. You decide
+            what you collect and are responsible for telling your end users about it.
+          </li>
+        </ul>
+
+        <h2 id="collect">3. What we collect</h2>
+        <h3>Account data</h3>
+        <ul>
+          <li>Name, email address, and a hash of your password (never the password itself).</li>
+          <li>If you sign in with Google: your Google account ID, name, email and profile picture URL.</li>
+          <li>Organization and team membership, plan and billing status.</li>
+          <li>If you turn on two-factor authentication: an encrypted TOTP secret and hashes of your recovery codes.</li>
+        </ul>
+        <h3>Security and usage logs</h3>
+        <ul>
+          <li>Sign-in activity (email, IP address, user agent, time) and account activity logs (IP address, user agent).</li>
+          <li>For API tokens and connected AI apps: each call's method, path, status, a hash of the IP address and the user agent.</li>
+        </ul>
+        <h3>Data your end users send through the Service</h3>
+        <ul>
+          <li>
+            <strong>Form submissions:</strong> the fields your form collects, the submitter's IP address,
+            user agent, and approximate location (country, region, city, postal code, coordinates and
+            time zone) derived from the IP address by our network provider.
+          </li>
+          <li>
+            <strong>Rejected submissions</strong> (for example rate-limited or failed captcha): a copy of the
+            payload, a hash of the IP address, country and user agent, so you can see enquiries that were
+            blocked.
+          </li>
+          <li>
+            <strong>Email in your mailboxes:</strong> sender and recipients, subject, body, attachments, the
+            raw message, and codes and links we extract from it.
+          </li>
+          <li><strong>Uploaded files</strong> and their name, type and size.</li>
+        </ul>
+        <h3>Payment data</h3>
+        <p>
+          Payments are handled by our payment provider, DODO Payments. We do not receive or store your card
+          number. We store your subscription status and the identifiers needed to manage it.
+        </p>
+
+        <h2 id="use">4. How we use it</h2>
+        <ul>
+          <li>To run the Service: store and deliver submissions and email, send notifications, run webhooks and integrations you set up.</li>
+          <li>To protect it: spam and abuse filtering, rate limiting, fraud prevention and security monitoring.</li>
+          <li>To bill you and enforce plan limits.</li>
+          <li>To contact you about your account, service changes and security.</li>
+          <li>To provide optional AI features when you use them (see section 5).</li>
+        </ul>
+        <p>We do not sell personal data and do not use it for advertising.</p>
+
+        <h2 id="share">5. Who we share it with</h2>
+        <p>We use these service providers to run the Service. Each receives only what it needs for its task:</p>
+        <ul>
+          <li><strong>Cloudflare</strong>: network, DNS and security; inbound email routing; sending email from agent mailboxes; file storage (R2).</li>
+          <li><strong>Resend</strong>: delivering notification and autoresponder email.</li>
+          <li><strong>DODO Payments</strong>: subscription checkout and billing.</li>
+          <li><strong>Ollima</strong> (AI provider): only when an AI feature runs, such as lead or email enrichment. It receives the submission or email text being analysed.</li>
+          <li><strong>Akismet</strong>: when Akismet spam checking is enabled, the message text, IP address, user agent, referrer and the submitter's name and email.</li>
+          <li><strong>Captcha providers</strong> you choose for a form (Cloudflare Turnstile, Google reCAPTCHA or hCaptcha).</li>
+          <li><strong>Google</strong>: when you sign in with Google.</li>
+        </ul>
+        <p>
+          Our machine-learning spam classifier runs on our own servers; submissions are not sent to a third
+          party for it. We also send data where <strong>you</strong> direct it: webhooks, integrations you
+          connect (for example Slack, Discord, Google Sheets, Telegram or Mailchimp), your own SMTP server, and
+          AI apps you authorize. We may disclose data if required by law.
+        </p>
+
+        <h2 id="ai-apps">6. Connected AI apps</h2>
+        <p>
+          When you connect an AI app (for example through our MCP server), you choose which permissions it
+          gets on the consent screen. The app then acts on your behalf with those permissions, and what it
+          does with the data it reads is governed by that app's own privacy policy. You can disconnect any
+          app at any time from the API keys page in your dashboard.
+        </p>
+
+        <h2 id="cookies">7. Cookies</h2>
+        <ul>
+          <li><code>ollastack_session</code>: keeps you signed in (HTTP-only, 7 days).</li>
+          <li><code>google_oauth_state</code>: protects Google sign-in (10 minutes).</li>
+          <li>A browser-storage entry remembers the plan you picked before signing up.</li>
+        </ul>
+        <p>We do not use analytics or advertising cookies on the app or on this website.</p>
+
+        <h2 id="retention">8. How long we keep it</h2>
+        <ul>
+          <li><strong>Account data:</strong> until you delete your account.</li>
+          <li>
+            <strong>Form submissions:</strong> until you delete them, or for the retention period you set on
+            the form. [TO CONFIRM: deleted and expired submissions are currently hidden, and their related
+            delivery and email-log records are scrubbed, but the submission record itself is kept until
+            the account is deleted. Either add a hard purge in the app or keep this disclosure.]
+          </li>
+          <li>
+            <strong>Mailbox email:</strong> for the mailbox's retention period, 30 days by default and capped
+            by your plan (3 days on Free). Expired messages and attachments are removed.
+          </li>
+          <li><strong>Webhook delivery records:</strong> 30 days.</li>
+          <li>
+            <strong>Security, sign-in, API audit and email-delivery logs, and rejected submissions:</strong>
+            [TO CONFIRM: these currently have no automatic expiry and are kept until account deletion. Set a
+            period (for example 90 days) in the app, or keep this disclosure.]
+          </li>
+          <li>Backups are kept for up to 30 days.</li>
+        </ul>
+
+        <h2 id="rights">9. Your choices and rights</h2>
+        <ul>
+          <li>Export your form submissions as CSV, Excel or JSON from the dashboard.</li>
+          <li>Delete individual submissions, mailboxes, forms, API tokens and connected apps.</li>
+          <li>
+            Delete your account from your account settings. [TO CONFIRM: accounts created with Google sign-in
+            have no password and currently cannot use the in-app delete; they must email us.]
+          </li>
+          <li>
+            Ask us for access to, correction of, or deletion of your personal data by emailing
+            <a href="mailto:hello@ollastack.com">hello@ollastack.com</a>. We answer within 30 days.
+          </li>
+        </ul>
+        <p>
+          If you are an end user who submitted a form or sent an email to one of our customers, contact that
+          customer; they control that data. We will help them answer your request.
+        </p>
+
+        <h2 id="security">10. Security</h2>
+        <p>
+          Traffic is encrypted in transit (TLS). Passwords are hashed, API tokens are stored only as hashes,
+          two-factor secrets are encrypted, and access is scoped by token permissions. No system is perfectly
+          secure; we will notify affected customers of a breach as required by law.
+        </p>
+
+        <h2 id="transfers">11. Where data is stored</h2>
+        <p>
+          Our servers are in Frankfurt, Germany. Our team works from Canada and India, and some of the providers
+          in section 5 process data in the United States and other countries. Where required, we rely on
+          appropriate safeguards for these transfers. [TO CONFIRM: transfer mechanism, for example Standard
+          Contractual Clauses.]
+        </p>
+
+        <h2 id="children">12. Children</h2>
+        <p>The Service is not directed to children under 16, and we do not knowingly collect their data.</p>
+
+        <h2 id="changes">13. Changes</h2>
+        <p>
+          We will post changes here and update the date above. For material changes we will also email
+          account owners before they take effect.
+        </p>
+
+        <h2 id="contact">14. Contact</h2>
+        <p>Ollasoftware Solutions — <a href="mailto:hello@ollastack.com">hello@ollastack.com</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { padding: 72px 0 96px; }
+  .legal .container { max-width: 760px; }
+  .eyebrow { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 18px; }
+  .legal h1 { font-size: 44px; margin: 0 0 8px; letter-spacing: -0.02em; line-height: 1.06; }
+  .updated { font-size: 13px; color: var(--muted); margin: 0 0 32px; }
+  .prose h2 { font-size: 22px; margin: 36px 0 12px; }
+  .prose h3 { font-size: 17px; margin: 20px 0 8px; }
+  .prose p, .prose li { font-size: 16px; line-height: 1.75; color: var(--ink); }
+  .prose p { margin: 0 0 16px; }
+  .prose ul { margin: 0 0 16px; padding-left: 22px; }
+  .prose a { color: var(--accent); border-bottom: 1px solid var(--muted-3); }
+  .prose a:hover { border-color: var(--accent); }
+  @media (max-width: 600px) { .legal h1 { font-size: 32px; } }
+</style>
