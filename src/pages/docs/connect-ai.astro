@@ -1,0 +1,258 @@
+---
+import Base from "../../layouts/Base.astro";
+const APP = "https://login.ollastack.com";
+const MCP = `${APP}/api/mcp`;
+
+const sections = [
+  { id: "url", title: "Server URL" },
+  { id: "claude", title: "Claude (web + Desktop)" },
+  { id: "claude-code", title: "Claude Code" },
+  { id: "chatgpt", title: "ChatGPT" },
+  { id: "cursor", title: "Cursor" },
+  { id: "vscode", title: "VS Code" },
+  { id: "consent", title: "The consent screen" },
+  { id: "tools", title: "Tools" },
+  { id: "revoke", title: "Revoke access" },
+  { id: "bearer", title: "Static Bearer token" },
+  { id: "local", title: "Local Python package" },
+  { id: "troubleshooting", title: "Troubleshooting" },
+];
+---
+
+<Base current="docs" title="Docs — Connect your AI (MCP) — Ollastack" description="Connect Claude, ChatGPT, Cursor or VS Code to Ollastack's hosted MCP server. Sign in with OAuth, pick what the app may do, and give your AI tools for forms, agent mailboxes and test inboxes." docsName="Connect your AI" docsSlug="connect-ai">
+  <div class="docs-shell container-wide">
+    <aside class="sidebar">
+      <div class="side-eyebrow mono">/ docs / connect-ai</div>
+      <nav><ul>{sections.map((s) => (<li><a href={`#${s.id}`}>{s.title}</a></li>))}</ul></nav>
+      <div class="side-back">
+        <a href="/docs/agents">AI agents (REST) →</a>
+        <a href="/docs/agent-mail">Agent Mail →</a>
+        <a href="/docs">← Back to docs</a>
+      </div>
+    </aside>
+
+    <article class="content">
+      <span class="chip mono"><span class="dot"></span>mcp</span>
+      <h1 class="display">Connect your AI.</h1>
+      <p class="lede">
+        Ollastack runs a hosted <a href="https://modelcontextprotocol.io">MCP</a> server. Add one URL
+        to Claude, ChatGPT, Cursor or VS Code, sign in, and pick what the app may do. Your AI gets
+        tools to submit to your forms, read leads, and send, receive and wait for email. Nothing to install.
+      </p>
+
+      <h2 id="url">Server URL</h2>
+      <pre class="code"><span class="hl">{MCP}</span></pre>
+      <ul>
+        <li><strong>Transport:</strong> Streamable HTTP (stateless).</li>
+        <li><strong>Auth:</strong> OAuth 2.1. Your client finds our sign-in on its own, registers itself, and opens a consent screen in your browser. No client ID or secret to copy.</li>
+        <li>Clients that can only send a fixed header can use an API key instead. See <a href="#bearer">Static Bearer token</a>.</li>
+      </ul>
+
+      <h2 id="claude">Claude (claude.ai and Claude Desktop)</h2>
+      <p>
+        Custom connectors live on your Claude account, so one setup works on claude.ai and in
+        Claude Desktop. Anthropic lists custom connectors on Free, Pro, Max, Team and Enterprise
+        plans (Free is limited to one custom connector).
+      </p>
+      <p><strong>Pro / Max / Free:</strong></p>
+      <ol>
+        <li>Open the connectors page (<code>claude.ai/customize/connectors</code>).</li>
+        <li>Click <strong>+ Add</strong>, then <strong>Add custom connector</strong>.</li>
+        <li>Paste <code>{MCP}</code> and click <strong>Continue</strong>.</li>
+        <li>Check the name. Under <strong>Sign-in method</strong>, keep <strong>OAuth</strong>. For the client option, <strong>Automatic registration (DCR)</strong> works with Ollastack.</li>
+        <li>Click <strong>Add</strong>, then connect. A browser window opens our <a href="#consent">consent screen</a>.</li>
+      </ol>
+      <p><strong>Team / Enterprise:</strong> an Owner adds it once under <strong>Organization settings → Connectors → Add → Custom → Web</strong>, with the same URL. Each member then finds it on their connectors page and clicks <strong>Connect</strong> to sign in to their own Ollastack account.</p>
+      <p><strong>Use it:</strong> in a chat, click <strong>+</strong> (lower left) → <strong>Connectors</strong> and switch Ollastack on.</p>
+
+      <h2 id="claude-code">Claude Code</h2>
+      <pre class="code"><span class="prompt">$</span> <span class="k">claude mcp add</span> --transport http ollastack {MCP}</pre>
+      <p>
+        Then run <code>/mcp</code> inside Claude Code, pick <code>ollastack</code> and follow the browser sign-in
+        (or run <code>claude mcp login ollastack</code> from your shell). Add <code>--scope user</code> to use it in
+        every project, or <code>--scope project</code> to share it with your team through <code>.mcp.json</code>.
+      </p>
+
+      <h2 id="chatgpt">ChatGPT</h2>
+      <p>
+        OpenAI documents custom MCP servers for <strong>ChatGPT Business and Enterprise/Edu</strong> on the
+        web. On Business, only admins and owners can create them.
+      </p>
+      <ol>
+        <li>Go to <code>chatgpt.com/plugins</code>, click the <strong>+</strong> button and choose <strong>Add custom MCP server</strong>.</li>
+        <li>Enter a name (e.g. <code>Ollastack</code>) and, under <strong>Connection</strong>, the URL <code>{MCP}</code>.</li>
+        <li>Set authentication to <strong>OAuth</strong>.</li>
+        <li>Review the risk warning, select <strong>I understand and want to continue</strong>, then <strong>Create as a plugin</strong>.</li>
+        <li>Install the plugin, then in a chat type <code>@</code> and select it.</li>
+      </ol>
+      <p class="muted-note">
+        ChatGPT asks you to confirm write actions (submitting a form, creating a mailbox, sending mail) before they run.
+        ChatGPT doesn't take a static header, so use OAuth there.
+      </p>
+
+      <h2 id="cursor">Cursor</h2>
+      <p>Add the server to <code>.cursor/mcp.json</code> in your project, or <code>~/.cursor/mcp.json</code> for every project:</p>
+      <pre class="code">{`{
+  "mcpServers": {
+    "ollastack": {
+      "url": "${MCP}"
+    }
+  }
+}`}</pre>
+      <p>Cursor supports OAuth for remote servers, so it opens the sign-in when the server first connects.</p>
+
+      <h2 id="vscode">VS Code</h2>
+      <p>With GitHub Copilot enabled:</p>
+      <ol>
+        <li>Run <strong>Chat: Open Customizations</strong>, select <strong>MCP Servers</strong>, then <strong>Add Server</strong> (<strong>+</strong>). (Or run <strong>MCP: Add Server</strong> from the Command Palette for the guided flow.)</li>
+        <li>Choose the <strong>HTTP</strong> option and enter <code>{MCP}</code>.</li>
+        <li>Give it an ID such as <code>ollastack</code> and choose where to save it.</li>
+        <li>Complete the sign-in prompt. If it doesn't open, use <strong>Authenticate</strong> in the server's actions.</li>
+      </ol>
+      <p>To edit config by hand, the personal Copilot file is <code>~/.copilot/mcp-config.json</code>:</p>
+      <pre class="code">{`{
+  "mcpServers": {
+    "ollastack": {
+      "type": "http",
+      "url": "${MCP}"
+    }
+  }
+}`}</pre>
+
+      <h2 id="consent">What the consent screen asks</h2>
+      <p>
+        After you sign in to Ollastack, a <strong>Connect an app</strong> screen names the app, the
+        Ollastack account it will act as, and the address it will send you back to. Only continue if
+        you started the connection and recognise that address. Then tick what the app may do. The
+        boxes the app asked for come pre-ticked; if it asked for nothing specific, that's
+        <code>forms:read</code>, <code>submissions:read</code> and <code>submissions:write</code>. You need at least one.
+      </p>
+      <table>
+        <thead><tr><th>Permission</th><th>Scope</th><th>Unlocks these tools</th></tr></thead>
+        <tbody>
+          <tr><td>See your forms</td><td><code>forms:read</code></td><td><code>listForms</code></td></tr>
+          <tr><td>Create and change forms</td><td><code>forms:write</code></td><td>None today. Leave it unticked.</td></tr>
+          <tr><td>Read form submissions (leads)</td><td><code>submissions:read</code></td><td><code>listFormSubmissions</code></td></tr>
+          <tr><td>Submit to and manage submissions</td><td><code>submissions:write</code></td><td><code>submitForm</code></td></tr>
+          <tr><td>Read test inboxes</td><td><code>mail.test:read</code></td><td rowspan="2"><code>listMailboxes</code>, <code>listMailMessages</code>, <code>getMailMessage</code>, <code>waitForMailMessage</code></td></tr>
+          <tr><td>Read agent mailboxes</td><td><code>mail.agent:read</code></td></tr>
+          <tr><td>Create and manage test inboxes</td><td><code>mail.test:write</code></td><td rowspan="2"><code>createMailbox</code></td></tr>
+          <tr><td>Create and manage agent mailboxes</td><td><code>mail.agent:write</code></td></tr>
+          <tr><td>Send mail from test inboxes</td><td><code>mail.test:send</code></td><td rowspan="2"><code>sendMail</code>, <code>replyMail</code></td></tr>
+          <tr><td>Send mail as your agent mailboxes</td><td><code>mail.agent:send</code></td></tr>
+        </tbody>
+      </table>
+      <p class="muted-note">
+        Mail scopes are split by <a href="/docs/agent-mail#modes">mailbox mode</a>. A <code>mail.test:*</code> grant only
+        works on disposable test inboxes, and a <code>mail.agent:*</code> grant only on your agent identities. Approving creates
+        an API token for the app: it expires after an hour and the app renews it in the background.
+      </p>
+
+      <h2 id="tools">Tools</h2>
+      <p>The server only lists the tools your grant allows, so a tool you didn't grant won't appear at all.</p>
+      <table>
+        <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>listForms</code></td><td>Lists your forms with each one's <code>id</code> and <code>endpointSlug</code>.</td></tr>
+          <tr><td><code>submitForm</code></td><td>Submits data to one of your forms as a trusted agent. It skips captcha and the honeypot; your quota and field validation still apply.</td></tr>
+          <tr><td><code>listFormSubmissions</code></td><td>Lists a form's submissions (leads), newest first, with search and paging.</td></tr>
+          <tr><td><code>listMailboxes</code></td><td>Lists your mailboxes (agent identities and test inboxes) with ids and addresses.</td></tr>
+          <tr><td><code>listMailMessages</code></td><td>Lists messages in a mailbox, newest first. Filter by unread, direction or text.</td></tr>
+          <tr><td><code>getMailMessage</code></td><td>Reads one message in full, including extracted <code>codes</code> (OTPs) and <code>links</code>.</td></tr>
+          <tr><td><code>waitForMailMessage</code></td><td>Waits up to 55 seconds for the next email in a mailbox. Returns the message, or <code>null</code> on timeout.</td></tr>
+          <tr><td><code>createMailbox</code></td><td>Creates an agent mailbox on a handle you choose, or a disposable test inbox.</td></tr>
+          <tr><td><code>sendMail</code></td><td>Sends an email from a mailbox's own address. An optional <code>sendAt</code> schedules it.</td></tr>
+          <tr><td><code>replyMail</code></td><td>Replies in-thread to a received message.</td></tr>
+        </tbody>
+      </table>
+      <p>Things to try: <em>"Show me this week's leads from my contact form"</em>, <em>"Make a test inbox, sign up to my staging app with it and read me the verification code"</em>.</p>
+
+      <h2 id="revoke">Revoke access</h2>
+      <p>
+        Each connected app appears on <a href={`${APP}/dashboard/api-keys`}>Dashboard → API keys</a> as
+        <code>&lt;app name&gt; (MCP)</code>. Revoke it there and the app loses access immediately. It can't
+        renew its access either, so it has to ask you again on the consent screen. To change what an app may do,
+        revoke it and connect again.
+      </p>
+
+      <h2 id="bearer">Static Bearer token</h2>
+      <p>
+        If your client can't do OAuth, create a key on <a href={`${APP}/dashboard/api-keys`}>Dashboard → API keys</a>.
+        Tick only the scopes from the <a href="#consent">table above</a> that you want, click Create, and copy the
+        <code>fmd_…</code> token. Then send it as a header:
+      </p>
+      <pre class="code"><span class="prompt">$</span> <span class="k">claude mcp add</span> --transport http ollastack {MCP} \
+     --header <span class="s">"Authorization: Bearer fmd_…"</span></pre>
+      <pre class="code">{`{
+  "mcpServers": {
+    "ollastack": {
+      "url": "${MCP}",
+      "headers": { "Authorization": "Bearer fmd_…" }
+    }
+  }
+}`}</pre>
+      <p class="muted-note">
+        On claude.ai you can pick <strong>API key</strong> as the sign-in method instead of OAuth, but OAuth is the safer
+        default there. Treat the key like a password: keep it out of shared or committed config files.
+      </p>
+
+      <h2 id="local">Local Python package</h2>
+      <p>
+        We also have a local stdio server, <code>ollastack-mcp</code>, for clients that can only launch local servers.
+        It isn't published on PyPI yet. Until it is, use the hosted server above, which works in every client on this page.
+      </p>
+      {/* Once ollastack-mcp is on PyPI, replace the paragraph above with:
+          `uvx ollastack-mcp` with env OLLASTACK_API_TOKEN=fmd_… (and optional
+          OLLASTACK_BASE_URL), configured as
+          {"mcpServers":{"ollastack":{"command":"uvx","args":["ollastack-mcp"],"env":{"OLLASTACK_API_TOKEN":"fmd_…"}}}} */}
+
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <ul>
+        <li><strong>A tool is missing.</strong> Your grant doesn't include its scope. Revoke the app on <a href={`${APP}/dashboard/api-keys`}>API keys</a>, connect again and tick the scope. See the <a href="#consent">table</a>.</li>
+        <li><strong>Signed in with Google and landed on the dashboard.</strong> Google sign-in doesn't return you to the consent screen yet. Go back to your AI app and click Connect again. You're already signed in, so the consent screen opens next.</li>
+        <li><strong>"Unknown client. Ask the app to reconnect."</strong> Remove the connector from your app and add it again.</li>
+        <li><strong>Opening the URL in a browser shows an error.</strong> That's expected. The endpoint only answers MCP clients over <code>POST</code>, so a browser visit gets <code>405</code>. A <code>POST</code> without a token gets <code>401</code> with a pointer to our sign-in, which is how clients discover OAuth.</li>
+        <li><strong>A mail tool returns <code>HTTP 403</code>.</strong> The grant covers the other mailbox mode. For example, a <code>mail.test:*</code> grant can't read or send from an agent mailbox.</li>
+        <li><strong><code>submitForm</code> fails.</strong> The error text comes from the API: quota reached, a field failing validation, or a wrong <code>endpointSlug</code> (get it from <code>listForms</code>).</li>
+        <li><strong><code>waitForMailMessage</code> returned <code>null</code>.</strong> Nothing arrived within the timeout (55 seconds at most). Call it again.</li>
+      </ul>
+
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href={`${APP}/register`}>Get started</a>
+        <a class="btn btn-ghost btn-lg" href="/docs/api">Full API reference</a>
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .docs-shell { display: grid; grid-template-columns: 220px 1fr; gap: 56px; padding: 64px 28px 96px; }
+  .sidebar { position: sticky; top: 80px; align-self: start; }
+  .side-eyebrow { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+  .sidebar nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  .sidebar nav a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--muted); font-size: 14px; }
+  .sidebar nav a:hover { background: var(--bg-sunken); color: var(--ink); }
+  .side-back { margin-top: 24px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .side-back a { color: var(--muted); }
+  .side-back a:hover { color: var(--ink); }
+  .content { max-width: 760px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+  .chip .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  .content h1 { font-size: 44px; margin: 0 0 14px; letter-spacing: -0.02em; line-height: 1.05; }
+  .content h2 { font-size: 22px; margin: 48px 0 12px; letter-spacing: -0.01em; scroll-margin-top: 80px; }
+  .content .lede { font-size: 18px; color: var(--muted); line-height: 1.6; max-width: 640px; }
+  .content p { line-height: 1.7; margin: 0 0 14px; }
+  .content ul, .content ol { line-height: 1.8; padding-left: 22px; margin: 0 0 14px; }
+  .content code { background: var(--bg-sunken); border: 1px solid var(--line); padding: 0 5px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.9em; }
+  .content table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  .content th, .content td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  .content th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+  .muted-note { color: var(--muted); font-size: 14px; }
+  .code { background: var(--code-bg); color: var(--code-fg); border-radius: 12px; padding: 18px 22px; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; overflow-x: auto; white-space: pre; margin: 8px 0 14px; }
+  .code .prompt { color: var(--code-prompt); margin-right: 8px; }
+  .code .k { color: var(--code-cmd); font-weight: 600; }
+  .code .s { color: var(--code-str); }
+  .code .hl { color: var(--accent); }
+  .cta-row { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .docs-shell { grid-template-columns: 1fr; } .sidebar { position: static; } }
+</style>
